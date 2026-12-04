@@ -1,0 +1,17 @@
+PASS  sample ring created: frothy-pretzel-observatory
+PASS  market open in 47ms
+PASS  commitment published before trading
+PASS  four labelled bots
+PASS  six real ideas tradable (decoys never listed)
+PASS  joined with token
+PASS  trade ok: 72.96015128487916 shares for 20 points
+PASS  second browser saw the trade over its socket
+PASS  price moved 16.7% → 40.3% on both screens
+PASS  duplicate client_trade_id ignored
+PASS  points after one trade: 80
+PASS  bell rang, market closed
+PASS  envelope opened
+PASS  client re-verified the fingerprint: Verified
+PASS  winner = highest-ranked real idea
+PASS  own rank delivered privately: {"rank":5,"of":5,"score":80}
+done in 3060 ms

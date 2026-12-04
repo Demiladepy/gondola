@@ -1,0 +1,56 @@
+
+— AI on (mock gateway) —
+PASS  full name trimmed to first name
+PASS  live ring created: merry-teacup-zeppelin
+PASS  host is in, ideas phase
+PASS  “Bot” is reserved for labelled bots
+PASS  links rejected by moderation
+PASS  AI moderation rejects unkind text
+PASS  cannot lock with fewer than 3 ideas
+PASS  AI suggestions added (Sunset kayak tour / Handmade leather journal)
+PASS  only the host can lock
+PASS  cards normalised: “Pottery class at the”, “Tickets to see her”, “Sunset kayak tour”, “Handmade leather journal”
+PASS  friends never receive the taste cards
+PASS  recipient sees 12 uniform cards (4 real + 8 decoys)
+PASS  cards carry no real/decoy or author field
+PASS  recipient cannot see the market
+PASS  recipient cannot join as a trader
+PASS  partial ranking rejected
+PASS  only the recipient can seal
+PASS  sealed; 3-minute market open with commitment
+PASS  host enabled labelled bots
+PASS  verified at reveal
+PASS  winner is the recipient's highest-ranked real idea: Tickets to see her
+PASS  recipient still sees no result: it stays a surprise
+PASS  commentary: 2 AI line(s), 3 template line(s)
+PASS  delete refused without the host token
+PASS  host deleted the ring
+PASS  ring is gone
+PASS  AI gateway calls made: 12
+
+— AI off (fallbacks only) —
+PASS  full name trimmed to first name
+PASS  live ring created: breezy-mango-lighthouse
+PASS  host is in, ideas phase
+PASS  “Bot” is reserved for labelled bots
+PASS  links rejected by moderation
+PASS  cannot lock with fewer than 3 ideas
+PASS  AI suggestions added (Concert tickets: A night out for music they love. / Cooking class for two: An evening learning one great dish.)
+PASS  only the host can lock
+PASS  cards normalised: “Pottery class”, “Tickets to see her favourite”, “Concert tickets”, “Cooking class for two”, “Day pass at a spa”
+PASS  friends never receive the taste cards
+PASS  recipient sees 12 uniform cards (5 real + 7 decoys)
+PASS  cards carry no real/decoy or author field
+PASS  recipient cannot see the market
+PASS  recipient cannot join as a trader
+PASS  partial ranking rejected
+PASS  only the recipient can seal
+PASS  sealed; 3-minute market open with commitment
+PASS  host enabled labelled bots
+PASS  verified at reveal
+PASS  winner is the recipient's highest-ranked real idea: Day pass at a spa
+PASS  recipient still sees no result: it stays a surprise
+PASS  commentary: 0 AI line(s), 4 template line(s)
+PASS  delete refused without the host token
+PASS  host deleted the ring
+PASS  ring is gone

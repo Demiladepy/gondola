@@ -1,0 +1,174 @@
+# Gondola
+
+**A live taste market for gifts.** Friends trade points on which gift idea you'll love most. Your own ranking sits in a sealed envelope the whole time. When the bell rings, the envelope opens, everyone's browser checks that it was never changed, and the winning idea becomes your gift.
+
+Built on **Netlify Server** for Netlify Unwrapped (Track 1).
+
+Named after the basket Mathias built under BitBalloon in 2013 ([Wade Wegner, *The 13-year story of Netlify Drop*](https://www.netlify.com/blog/thirteen-years-of-netlify-drop/)). No voting-ring detectors were harmed.
+
+---
+
+## The 60-second path
+
+1. Open the site and press **Try a sample ring**. You land in a live market for a fictional recipient with clues, six ideas and four bots (each one labelled as a bot).
+2. Pick a handle and tap **Buy** on an idea. The bar moves on every screen in the ring. The Gondolier, the market's commentator, reacts.
+3. Open **Behind the curtain** to see what the server holds right now: the process, open sockets, the market maker's numbers and the tape.
+4. **Ring the bell**. The market freezes, there's a three-second hush, the envelope opens, your browser recomputes the fingerprint and stamps it **Verified**, and the gift is revealed.
+5. Press **Verify it yourself** for the exact bytes that were hashed and a shell command to check them anywhere.
+
+**Be the recipient** runs the other side: rank twelve cards (some real, some decoys) in 60 seconds, then seal the envelope.
+
+A live ring (**Start a ring for someone**) does all of this with real friends. The host shares a private link with the recipient, who does the taste check on their phone and then sees only *"Your ring found your gift"*. The recipient never sees the market or the winner.
+
+## Why it needs Netlify Server
+
+| What | How |
+|---|---|
+| WebSockets for every live update | `upgradeWebSocket()` in `netlify/server/index.ts`. Trades, prices, tape, commentary, phase changes and the curtain panel are all pushed over the socket. |
+| One authority in memory | Each ring's market maker (LMSR), players, sealed answer and timers live in one long-running process (`scale: { max: 1 }`). Every trade is settled in order by that process. |
+| Long-running loops | Bots trade on timers, the market clock runs server-side, and AI commentary runs alongside trading (on price swings, the bell and the reveal), with template fallbacks. |
+| Lifecycle hooks | `onStart` restores open rings from Netlify Database. `onHealthCheck` reports socket and ring utilization. `onShutdown` flushes everything, then closes sockets with code 1012 so clients reconnect at once. |
+| Netlify Database | Rings, ideas, players, tape and seals persist (`netlify/database/migrations`). Human trades are written immediately, everything else in a 1-second batch. |
+| AI Gateway | Card rewriting (one voice for every card, plus decoys), idea suggestions, moderation and commentary. Hard caps per ring and per day; every call has a non-AI fallback. |
+
+## The seal, honestly
+
+Before trading opens, the server publishes `SHA-256(canonicalJSON({ ringId, ranking, salt }))`, where `salt` is 32 random bytes. At the bell it reveals the ranking and salt, and every browser recomputes the hash with WebCrypto.
+
+**What this proves:** the recipient's answer was not changed after trading began.
+**What it does not prove:** that the server never looked. The server holds the answer (encrypted at rest with AES-256-GCM) so it can settle the market. In live rings, no bot and nothing in the market maker reads it. In sample rings, where the recipient is fictional, Hunch Bot gets a noisy peek, and the game says so.
+
+## Points, not money
+
+Everyone starts with 100 points. Points have no value, can't be bought, and disappear with the ring. There is no betting here; it's a game about knowing your friend.
+
+## Privacy
+
+Recipients are first names only. Ideas are short descriptions, never links. Rings are deleted 14 days after the reveal (sample rings after 24 hours), and the host can delete a ring at any time. Full notice at `/privacy`.
+
+---
+
+## Measured results
+
+Every number below comes from a run recorded in [`evidence/`](evidence). All of them are from **local runs** of the Netlify Server harness (`scripts/dev-server.ts`) on one container, with local Postgres 16 as the database. Network latency between client and server is therefore near zero. **Numbers from the deployed site still need to be added after deploy** (see *Still to measure*).
+
+**Load** ([`evidence/load.json`](evidence/load.json)): 180 concurrent WebSockets across 5 rings, 36 human players per ring, all trading for 33.3 seconds (4 bots per ring trading too).
+
+| | |
+|---|---|
+| Trades sent / accepted | 2,184 / 2,184 (0 errors) |
+| Throughput | 65.5 trades/s |
+| Trade → own ack | p50 1.1 ms · p95 2.0 ms · p99 3.8 ms · max 8.0 ms |
+| Trade → seen on another player's socket | p50 0.5 ms · p95 1.1 ms · p99 2.0 ms · max 7.5 ms |
+| All 180 sockets open | 615 ms |
+
+**Restart mid-market** ([`evidence/restore-run3.txt`](evidence/restore-run3.txt), earlier runs in `restore-run1.txt` and `restore-run2.txt`):
+- **SIGTERM** (graceful): back up with a snapshot served 232 ms after restart. Market state exact (every share count matches, max diff 0), players, holdings and points restored. A trade resent with the same id is ignored. Bots resume.
+- **SIGKILL** (hard): back up in 229 ms. Players, holdings and human trades restored. Lost 2 bot tape entries, which is at most one unflushed 1-second batch (across three runs: 0, 1 and 2).
+
+**Browser** ([`evidence/e2e.json`](evidence/e2e.json), screenshots in [`evidence/screens`](evidence/screens)): 25 of 25 checks pass, with no console errors, for:
+- the sample judge path on desktop (1440×900) and phone (iPhone 13 emulation);
+- the full live-ring flow with host, recipient and guest in three separate browsers.
+
+Browser timings are single runs and move by a few hundred ms between runs (the throttled ones most).
+
+| | |
+|---|---|
+| Sample button → market on screen | desktop 943 ms · phone 828 ms |
+| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,276 ms |
+| Throttled phone: landing → **Try a sample ring** button visible | 3,546 ms |
+| Throttled phone: sample button → market on screen | 2,830 ms |
+| Throttled phone: tap **Buy** → confirm → points updated | 2,193 ms |
+
+**Server-side flow** ([`evidence/smoke.txt`](evidence/smoke.txt), [`evidence/live-flow.txt`](evidence/live-flow.txt)): a sample ring's market opens 47 ms after creation, and a 20-point buy in a 6-idea market moves that idea from 16.7% to 40.3%. The live-flow script runs 52 passing checks, with AI on through a mock gateway and with AI off. These cover recipient isolation, host-only actions, delete, and moderation.
+
+**Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 25 pass.
+- **LMSR:** prices sum to 1, buys raise prices, costs stay positive, and the math stays stable at large quantities.
+- **Seal:** a commitment verifies, and any change to the ranking or salt fails.
+- **Moderation:** blocks abuse, spaced-out letters and links, and lets innocent words like "spicy", "cocktail" and "Scunthorpe" through.
+- **Content:** the AI-off card writer works, the personas are complete, and there are no money words.
+
+### Still to measure (on the deployed site)
+
+- Cold start after 10+ minutes idle: time to first price on screen.
+- The judge path from a real phone and a laptop over real networks.
+- A load run against the deploy (`npm run load -- https://<site>`; Netlify's own per-IP limits apply).
+
+---
+
+## Run it locally
+
+Needs Node 24 and a Postgres URL (optional: without one, rings live in memory only).
+
+```bash
+npm install
+```
+
+```bash
+npm run build
+```
+
+```bash
+NETLIFY_DB_URL='postgres://…' npm run serve
+```
+
+Open http://localhost:8888. For frontend work, run `npm run dev:server` and `npm run dev` (Vite proxies `/api` to the server).
+
+Tests:
+
+```bash
+npm test
+```
+
+```bash
+npx tsx scripts/smoke.ts && npx tsx scripts/restore-test.ts && npx tsx scripts/live-flow.ts
+```
+
+```bash
+npm run e2e
+```
+
+For the load test, start the harness with `--trust-xff` so each simulated player counts as its own client against the per-IP rate limits (local use only; on Netlify `context.ip` comes from the platform):
+
+```bash
+npx tsx scripts/dev-server.ts --static dist --trust-xff
+```
+
+```bash
+npm run load
+```
+
+## Deploy
+
+Needs a Netlify team on a credit-based plan with Netlify Server access, and Node 24 (set in `netlify.toml`).
+
+1. Create the site from this repo and enable **Netlify Database**. Migrations in `netlify/database/migrations` apply on deploy.
+2. Set the seal key (64 hex characters; without it the server uses a development key and logs a warning):
+   ```bash
+   netlify env:set GONDOLA_SEAL_KEY "$(openssl rand -hex 32)"
+   ```
+3. Enable **AI Gateway** (it injects `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL`). Optional:
+   - `GONDOLA_AI=off` forces template mode.
+   - `GONDOLA_MODEL_FAST` and `GONDOLA_MODEL_RICH` override the models.
+4. Deploy.
+   - `netlify/functions/keep-warm.mts` pings `/api/health` every 4 minutes during the judging window only.
+   - Set `GONDOLA_KEEPWARM=off` or `always` to change that.
+
+## Layout
+
+```
+netlify/server/index.ts     Netlify Server entry: handler, lifecycle hooks, config
+netlify/database/           migrations
+netlify/functions/          keep-warm schedule
+server/                     hub (process), ring (game + market authority), store, vault, AI
+shared/                     LMSR, seal, protocol, moderation, content, config
+src/                        React client: landing, market, bell, reveal, curtain, phases
+scripts/                    local harness, smoke / restore / live-flow / e2e / load tests
+evidence/                   recorded results and screenshots
+```
+
+## Credits
+
+- Fonts: Anton and Geist / Geist Mono (SIL Open Font License), self-hosted.
+- Every sound is synthesized in the browser with WebAudio, including the bell.
+- Idea colours use the Okabe-Ito palette, always shown with a letter.

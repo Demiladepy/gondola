@@ -1,0 +1,178 @@
+/**
+ * Browser end-to-end run of the judge path and the live-ring path, plus a throttled-phone timing.
+ * Needs the harness running: npm run build && npm run serve   (or set BASE to a deploy URL)
+ * Usage: node scripts/e2e.cjs            → writes evidence/screens/*.png and evidence/e2e.json
+ */
+const { chromium, devices } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const BASE = process.env.BASE || 'http://localhost:8888';
+const OUT = path.join(__dirname, '..', 'evidence');
+const SHOTS = path.join(OUT, 'screens');
+fs.mkdirSync(SHOTS, { recursive: true });
+
+const results = { base: BASE, ranAt: new Date().toISOString(), checks: [], timings: {} };
+const check = (name, ok, detail) => { results.checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`); };
+const shot = (p, name, full) => p.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: !!full });
+
+async function page(browser, opts) {
+  const ctx = await browser.newContext(opts);
+  const p = await ctx.newPage();
+  p.errors = [];
+  p.on('pageerror', (e) => p.errors.push(e.message));
+  p.on('console', (m) => m.type() === 'error' && p.errors.push(m.text()));
+  return p;
+}
+
+async function judgePath(browser, tag, opts) {
+  const p = await page(browser, opts);
+  await p.goto(BASE + '/');
+  await p.waitForSelector('[data-testid=try-sample]');
+  await p.waitForTimeout(1200);
+  await shot(p, `${tag}-01-landing`);
+  const t0 = Date.now();
+  await p.click('[data-testid=try-sample]');
+  await p.waitForSelector('[data-testid=handle]');
+  await p.fill('[data-testid=handle]', 'Judge');
+  await p.click('[data-testid=join]');
+  await p.waitForSelector('.idea .buy');
+  results.timings[`${tag}_sample_click_to_market_ms`] = Date.now() - t0;
+  await p.waitForTimeout(1500);
+  await shot(p, `${tag}-02-market`);
+  check(`${tag}: persona clues shown`, (await p.locator('.clues li').count()) >= 3);
+  check(`${tag}: bots are labelled`, (await p.locator('.bot-tag').count()) > 0);
+  const before = await p.locator('.points b').innerText();
+  await p.locator('.idea .buy').first().click();
+  await p.waitForSelector('[data-testid=confirm-buy]');
+  await shot(p, `${tag}-03-trade-sheet`);
+  await p.click('[data-testid=confirm-buy]');
+  await p.waitForFunction((b) => document.querySelector('.points b')?.textContent !== b, before, { timeout: 5000 });
+  check(`${tag}: trade spent points`, true, `${before} → ${await p.locator('.points b').innerText()}`);
+  await p.click('[data-testid=curtain]');
+  await p.waitForSelector('.curtain .mm');
+  await p.waitForTimeout(2200);
+  await shot(p, `${tag}-04-curtain`);
+  check(`${tag}: curtain shows LMSR table`, (await p.locator('.curtain .mm tbody tr').count()) >= 3);
+  await p.click('[data-testid=curtain-close]');
+  await p.click('[data-testid=ring-bell]');
+  await p.waitForSelector('.bell-overlay');
+  await p.waitForTimeout(700);
+  await shot(p, `${tag}-05-bell`);
+  await p.waitForSelector('.stamp', { timeout: 20000 });
+  check(`${tag}: browser verified the seal`, (await p.locator('.stamp.bad').count()) === 0 && /verified/i.test(await p.locator('.stamp').innerText()));
+  await p.waitForSelector('.gift-found', { timeout: 15000 });
+  await p.waitForSelector('[data-testid=verify-open]', { timeout: 15000 });
+  await shot(p, `${tag}-06-reveal`, true);
+  check(`${tag}: private rank shown`, await p.locator('.your-rank').count() > 0);
+  await p.click('[data-testid=verify-open]');
+  await p.waitForSelector('.verdict.ok', { timeout: 5000 });
+  await shot(p, `${tag}-07-verify`);
+  check(`${tag}: verify panel matches`, true);
+  check(`${tag}: no console errors`, p.errors.length === 0, p.errors.join(' | '));
+  await p.context().close();
+}
+
+async function liveRing(browser) {
+  const host = await page(browser, { viewport: { width: 1440, height: 900 } });
+  await host.goto(BASE + '/new');
+  await host.fill('#rcp', 'Tolu');
+  await host.fill('#me', 'Sam');
+  await host.click('button.btn-hero');
+  await host.waitForSelector('#idea');
+  for (const i of ['A pottery class on a Saturday', 'Tickets to a jazz night', 'A sunrise hot air balloon ride']) {
+    await host.fill('#idea', i);
+    await host.click('button:has-text("Add")');
+    await host.waitForTimeout(200);
+  }
+  await shot(host, 'live-01-ideas');
+  await host.click('button:has-text("Lock ideas")');
+  await host.waitForSelector('text=Waiting for Tolu', { timeout: 20000 });
+  await shot(host, 'live-02-host-waiting');
+  const ringUrl = host.url().split('?')[0];
+  const rurl = await host.evaluate(() => {
+    const id = location.pathname.split('/')[2];
+    return location.origin + '/r/' + id + '?k=' + JSON.parse(localStorage.getItem('gondola:ring:' + id)).shareToken;
+  });
+
+  const rc = await page(browser, { ...devices['iPhone 13'] });
+  await rc.goto(rurl);
+  await rc.waitForSelector('[data-testid=start-taste]');
+  check('live: recipient token stripped from URL', !rc.url().includes('k='));
+  await rc.click('[data-testid=start-taste]');
+  const cards = await rc.locator('.taste-card').count();
+  check('live: recipient ranks 12 cards (real + decoys)', cards === 12, `${cards} cards`);
+  await shot(rc, 'live-03-taste');
+  while (await rc.locator('.taste-card').count()) { await rc.locator('.taste-card').first().click(); await rc.waitForTimeout(60); }
+  await rc.click('[data-testid=seal]');
+  await rc.waitForSelector('text=Now look away', { timeout: 10000 });
+  await shot(rc, 'live-04-recipient-sealed');
+  check('live: recipient sees no market', (await rc.locator('.idea').count()) === 0);
+
+  const guest = await page(browser, { ...devices['Pixel 7'] });
+  await guest.goto(ringUrl);
+  await guest.fill('[data-testid=handle]', 'Kemi');
+  await guest.click('[data-testid=join]');
+  await guest.waitForSelector('.idea .buy');
+  await guest.waitForTimeout(1200);
+  await shot(guest, 'live-05-guest-market');
+  check('live: guest market shows only real ideas', (await guest.locator('.idea').count()) === 3);
+
+  await host.click('[data-testid=ring-bell]');
+  await guest.waitForSelector('.gift-found', { timeout: 25000 });
+  await rc.waitForSelector('text=found your gift', { timeout: 25000 });
+  await guest.waitForTimeout(3000);
+  await shot(guest, 'live-06-guest-reveal', true);
+  await shot(rc, 'live-07-recipient-surprise');
+  check('live: recipient never sees the gift', (await rc.locator('.gift-found').count()) === 0);
+  for (const [n, p] of [['host', host], ['recipient', rc], ['guest', guest]]) check(`live: no console errors (${n})`, p.errors.length === 0, p.errors.join(' | '));
+}
+
+async function throttled(browser) {
+  // Mid-range phone on a slow connection: 4x CPU slowdown, 150 ms RTT, 1.6 Mbps down.
+  const p = await page(browser, { ...devices['Pixel 7'] });
+  const cdp = await p.context().newCDPSession(p);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const t0 = Date.now();
+  await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await p.waitForSelector('[data-testid=try-sample]');
+  results.timings.throttled_landing_cta_visible_ms = Date.now() - t0;
+  const fcp = await p.evaluate(() => performance.getEntriesByName('first-contentful-paint')[0]?.startTime);
+  results.timings.throttled_first_contentful_paint_ms = fcp ? Math.round(fcp) : null;
+  const t1 = Date.now();
+  await p.click('[data-testid=try-sample]');
+  await p.waitForSelector('[data-testid=handle]');
+  await p.fill('[data-testid=handle]', 'Slowphone');
+  await p.click('[data-testid=join]');
+  await p.waitForSelector('.idea .buy');
+  results.timings.throttled_sample_click_to_market_ms = Date.now() - t1;
+  const t2 = Date.now();
+  const before = await p.locator('.points b').innerText();
+  await p.locator('.idea .buy').first().click();
+  await p.click('[data-testid=confirm-buy]');
+  await p.waitForFunction((b) => document.querySelector('.points b')?.textContent !== b, before);
+  results.timings.throttled_trade_tap_to_points_update_ms = Date.now() - t2;
+  await shot(p, 'throttled-market');
+  check('throttled: no console errors', p.errors.length === 0, p.errors.join(' | '));
+  await p.context().close();
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    await judgePath(browser, 'desktop', { viewport: { width: 1440, height: 900 } });
+    await judgePath(browser, 'phone', { ...devices['iPhone 13'] });
+    await liveRing(browser);
+    await throttled(browser);
+  } catch (e) {
+    check('run completed', false, e.message.split('\n')[0]);
+  } finally {
+    await browser.close();
+  }
+  fs.writeFileSync(path.join(OUT, 'e2e.json'), JSON.stringify(results, null, 2));
+  console.log(results.timings);
+  const failed = results.checks.filter((c) => !c.ok).length;
+  console.log(failed ? `${failed} check(s) failed` : 'ALL PASS');
+  process.exit(failed ? 1 : 0);
+})();

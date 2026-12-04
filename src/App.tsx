@@ -1,0 +1,23 @@
+import { usePath } from './lib/router';
+import Landing from './pages/Landing';
+import RingPage from './pages/RingPage';
+import NewRing from './pages/NewRing';
+import { Privacy, How } from './pages/Static';
+
+export default function App() {
+  const path = usePath().split('?')[0];
+  const m = path.match(/^\/r\/([a-z0-9-]+)\/?$/);
+  let page: React.ReactNode;
+  if (m) page = <RingPage key={m[1]} ringId={m[1]} />;
+  else if (path === '/new') page = <NewRing />;
+  else if (path === '/privacy') page = <Privacy />;
+  else if (path === '/how') page = <How />;
+  else page = <Landing />;
+  return (
+    <>
+      {page}
+      <div className="vignette" aria-hidden="true" />
+      <div className="grain" aria-hidden="true" />
+    </>
+  );
+}

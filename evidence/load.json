@@ -1,0 +1,27 @@
+{
+  "base": "http://localhost:8888",
+  "ranAt": "2026-12-04T13:22:13.150Z",
+  "sockets": 180,
+  "rings": 5,
+  "playersPerRing": 36,
+  "durationSec": 33.3,
+  "setupMs": 615,
+  "tradesSent": 2184,
+  "tradesAccepted": 2184,
+  "tradesPerSec": 65.5,
+  "errors": {},
+  "ackMs": {
+    "p50": 1.1,
+    "p95": 2,
+    "p99": 3.8,
+    "max": 8
+  },
+  "fanoutMs": {
+    "samples": 2123,
+    "p50": 0.5,
+    "p95": 1.1,
+    "p99": 2,
+    "max": 7.5
+  },
+  "serverReportedSockets": 180
+}

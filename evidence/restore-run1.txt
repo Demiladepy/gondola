@@ -1,0 +1,24 @@
+
+— SIGTERM mid-market —
+   server: [gondola] restored 18 open ring(s)
+   server: [gondola] restored 19 open ring(s)
+   back up and snapshot served in 209ms
+PASS  ring resumed in market phase
+PASS  same commitment after restart
+PASS  player restored with 75 points
+PASS  holdings restored
+PASS  market state exact after graceful restart (replayed 0 trades across the restart; max q diff 0.0e+0)
+PASS  idempotency survives restart (same client_trade_id ignored)
+PASS  bots resumed trading after restart
+
+— SIGKILL mid-market —
+   server: [gondola] restored 19 open ring(s)
+   server: [gondola] restored 20 open ring(s)
+   back up and snapshot served in 217ms
+PASS  ring resumed in market phase
+PASS  same commitment after restart
+PASS  player restored with 75 points
+PASS  holdings restored
+PASS  hard kill lost 0 tape entries (≤ one 1s batch); price diff 0.00pp
+PASS  idempotency survives restart (same client_trade_id ignored)
+PASS  bots resumed trading after restart

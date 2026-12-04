@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0512" />
+    <title>Gondola · Everyone in the basket</title>
+    <meta name="description" content="A live taste market for gifting. Friends predict which gift you'll love most while your answer sits sealed. The bell rings, the envelope opens, and the winning idea becomes your gift." />
+    <meta property="og:title" content="Gondola · Everyone in the basket" />
+    <meta property="og:description" content="Friends trade on what you'll love. Your answer stays sealed. The winning idea becomes your gift." />
+    <meta property="og:image" content="/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      /* Pre-paint: shown before the app's JS arrives, replaced on first render. */
+      html, body { margin: 0; background: #0a0512; }
+      .pre { min-height: 100svh; display: grid; place-items: center; background: linear-gradient(180deg, #1a0a2e 0%, #5b1e5e 45%, #ff7a59 78%, #ffb35c 100%); }
+      .pre b { font: 400 clamp(56px, 14vw, 160px)/1 'Anton', Impact, 'Arial Narrow Bold', sans-serif; letter-spacing: 0.01em; text-transform: uppercase; color: #fff4e3; text-shadow: 0 6px 0 rgba(30,6,40,0.6); }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div class="pre" aria-hidden="true"><b>Gondola</b></div></div>
+    <noscript>Gondola needs JavaScript for its live market.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
