@@ -79,7 +79,7 @@ export function RingArt({ size = 220 }: { size?: number }) {
 }
 
 export function PersonaScene({ k, size = 260 }: { k: string; size?: number }) {
-  if (k === 'ada')
+  if (k === 'caleb')
     return (
       <svg viewBox="0 0 260 200" width={size} height={size * (200 / 260)} aria-hidden="true">
         <rect x="0" y="150" width="260" height="50" fill="#1b0b2f" />
@@ -93,7 +93,7 @@ export function PersonaScene({ k, size = 260 }: { k: string; size?: number }) {
         <path d="M40 140 L60 140 L56 148 L44 148 Z M50 140 L50 118 L66 136 Z" fill="#fff4e3" opacity="0.85" />
       </svg>
     );
-  if (k === 'kofi')
+  if (k === 'isaac')
     return (
       <svg viewBox="0 0 260 200" width={size} height={size * (200 / 260)} aria-hidden="true">
         <rect x="0" y="150" width="260" height="50" fill="#1b0b2f" />

@@ -23,16 +23,16 @@ export interface Persona {
 /** Clearly fictional recipients with fixed hidden rankings. */
 export const PERSONAS: Persona[] = [
   {
-    key: 'ada',
-    name: 'Ada',
+    key: 'caleb',
+    name: 'Caleb',
     occasion: 'Birthday',
     budget: 'mid',
     tagline: 'A fictional lighthouse keeper turning 34',
     bio: [
-      'Ada keeps the light on a windy (and entirely made-up) island.',
-      'She has thrown pots for ten years and owns “enough mugs for a small army”.',
-      'She watches boats all day through binoculars. She has never been on one.',
-      'She mentioned sourdough once. Under duress.',
+      'Caleb keeps the light on a windy (and entirely made-up) island.',
+      'He has thrown pots for ten years and owns “enough mugs for a small army”.',
+      'He watches boats all day through binoculars. He has never been on one.',
+      'He mentioned sourdough once. Under duress.',
     ],
     real: [
       { title: 'Pottery wheel masterclass', line: 'A day at a pro studio, glazes included.', category: 'Craft' },
@@ -54,13 +54,13 @@ export const PERSONAS: Persona[] = [
     ranking: [6, 1, 2, 8, 4, 0, 10, 7, 9, 3, 11, 5],
   },
   {
-    key: 'kofi',
-    name: 'Kofi',
+    key: 'isaac',
+    name: 'Isaac',
     occasion: 'Farewell',
     budget: 'big',
     tagline: 'A fictional bus driver retiring after 22 years',
     bio: [
-      'Kofi drove the number 9 for 22 fictional years.',
+      'Isaac drove the number 9 for 22 fictional years.',
       'He taps rhythms on the steering wheel at every red light.',
       '“I’ve seen every street in this city twice. I’m done travelling.”',
       'His garden is already immaculate. Do not mention the garden.',
@@ -84,16 +84,16 @@ export const PERSONAS: Persona[] = [
     ranking: [0, 3, 11, 9, 4, 6, 5, 8, 1, 10, 7, 2],
   },
   {
-    key: 'mira',
-    name: 'Mira',
+    key: 'jamal',
+    name: 'Jamal',
     occasion: 'Promotion',
     budget: 'big',
     tagline: 'A fictional cook just made head chef',
     bio: [
-      'Mira just made head chef at a fictional bistro.',
-      'She hasn’t had a day off since spring.',
-      '“If I see one more knife this year…” (she said this twice on Tuesday).',
-      'Her dream: somewhere with trees, no kitchen, and no phone signal.',
+      'Jamal just made head chef at a fictional bistro.',
+      'He hasn’t had a day off since spring.',
+      '“If I see one more knife this year…” (he said this twice on Tuesday).',
+      'His dream: somewhere with trees, no kitchen, and no phone signal.',
     ],
     real: [
       { title: 'Knife sharpening course', line: 'Whetstones, angles, and a mirror edge.', category: 'Learning' },
@@ -104,7 +104,7 @@ export const PERSONAS: Persona[] = [
       { title: 'Italian conversation class', line: 'Ten evenings of chatting in Italian.', category: 'Learning' },
     ],
     decoys: [
-      { title: 'Tasting menu dinner', line: 'Twelve courses she didn’t cook.', category: 'Food & drink' },
+      { title: 'Tasting menu dinner', line: 'Twelve courses he didn’t cook.', category: 'Food & drink' },
       { title: 'Kayak river morning', line: 'Calm water and a flask of tea.', category: 'Outdoors' },
       { title: 'Silk pyjama set', line: 'Ridiculously soft, properly lazy.', category: 'Style' },
       { title: 'Ceramics evening class', line: 'Clay, wheel, and zero deadlines.', category: 'Craft' },

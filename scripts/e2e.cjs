@@ -79,8 +79,8 @@ async function judgePath(browser, tag, opts) {
 async function liveRing(browser) {
   const host = await page(browser, { viewport: { width: 1440, height: 900 } });
   await host.goto(BASE + '/new', { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await host.fill('#rcp', 'Tolu');
-  await host.fill('#me', 'Sam');
+  await host.fill('#rcp', 'Nathan');
+  await host.fill('#me', 'Owen');
   await host.click('button.btn-hero');
   await host.waitForSelector('#idea');
   for (const i of ['A pottery class on a Saturday', 'Tickets to a jazz night', 'A sunrise hot air balloon ride']) {
@@ -90,7 +90,7 @@ async function liveRing(browser) {
   }
   await shot(host, 'live-01-ideas');
   await host.click('button:has-text("Lock ideas")');
-  await host.waitForSelector('text=Waiting for Tolu', { timeout: 20000 });
+  await host.waitForSelector('text=Waiting for Nathan', { timeout: 20000 });
   await shot(host, 'live-02-host-waiting');
   const ringUrl = host.url().split('?')[0];
   const rurl = await host.evaluate(() => {
@@ -114,7 +114,7 @@ async function liveRing(browser) {
 
   const guest = await page(browser, { ...devices['Pixel 7'] });
   await guest.goto(ringUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await guest.fill('[data-testid=handle]', 'Kemi');
+  await guest.fill('[data-testid=handle]', 'Rachel');
   await guest.click('[data-testid=join]');
   await guest.waitForSelector('.idea .buy');
   await guest.waitForTimeout(1200);

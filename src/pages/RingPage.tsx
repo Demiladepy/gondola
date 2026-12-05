@@ -14,7 +14,7 @@ import Reveal, { BellOverlay } from './Reveal';
 import { bell, unlockAudio } from '../lib/sound';
 import Sky from '../components/Sky';
 
-const SUGGESTED = ['Sunny', 'Captain', 'Pickle', 'Comet', 'Biscuit', 'Maverick', 'Pip', 'Ziggy'];
+const SUGGESTED = ['Ace', 'Rookie', 'Skipper', 'Wildcard', 'Coach', 'Ringleader', 'Underdog', 'Hotshot'];
 
 function JoinGate({ onJoin, onWatch, recipient }: { onJoin: (h: string) => void; onWatch: () => void; recipient: string }) {
   const [h, setH] = useState(pref.lastHandle || '');

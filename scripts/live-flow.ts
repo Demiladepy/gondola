@@ -46,9 +46,9 @@ async function run(label: string, env: Record<string, string>) {
   });
   await new Promise<void>((r) => srv.stdout!.on('data', (d) => String(d).includes('harness on') && r()));
 
-  const bad = await post(base, '/api/rings', { recipient: 'Tolu Adebayo', occasion: 'Birthday', budget: 'mid', handle: 'Sam' });
+  const bad = await post(base, '/api/rings', { recipient: 'Nathan Brooks', occasion: 'Birthday', budget: 'mid', handle: 'Owen' });
   ok(bad.status === 200 && true, 'full name trimmed to first name');
-  const { data } = await post(base, '/api/rings', { recipient: 'Tolu', occasion: 'Birthday', budget: 'mid', handle: 'Sam', marketSeconds: 180 });
+  const { data } = await post(base, '/api/rings', { recipient: 'Nathan', occasion: 'Birthday', budget: 'mid', handle: 'Owen', marketSeconds: 180 });
   ok(!!data.ringId && !!data.recipientToken && !!data.hostToken, `live ring created: ${data.ringId}`);
 
   const host = new TestClient(base);
@@ -64,7 +64,7 @@ async function run(label: string, env: Record<string, string>) {
   friend.send({ t: 'join', handle: 'Bot' });
   const e1: any = await friend.wait((m) => m.t === 'error');
   ok(e1.code === 'handle', '“Bot” is reserved for labelled bots');
-  friend.send({ t: 'join', handle: 'Kemi' });
+  friend.send({ t: 'join', handle: 'Rachel' });
   await friend.wait((m) => m.t === 'joined');
   friend.send({ t: 'idea', text: 'go to http://spam.example' });
   const e2: any = await friend.wait((m) => m.t === 'error' && m.code === 'idea');
@@ -100,7 +100,7 @@ async function run(label: string, env: Record<string, string>) {
   ok(cards.length === 12, `recipient sees 12 uniform cards (${ideas.length} real + ${12 - ideas.length} decoys)`);
   ok(cards.every((c) => Object.keys(c).sort().join() === 'category,id,line,title'), 'cards carry no real/decoy or author field');
   ok(rcp.snap!.ideas.length === 0 && rcp.snap!.prices.length === 0, 'recipient cannot see the market');
-  rcp.send({ t: 'join', handle: 'Tolu' });
+  rcp.send({ t: 'join', handle: 'Nathan' });
   const e6: any = await rcp.wait((m) => m.t === 'error' && m.code === 'recipient');
   ok(!!e6, 'recipient cannot join as a trader');
   const ranking = cards.map((c) => c.id).reverse();

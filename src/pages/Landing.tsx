@@ -115,7 +115,7 @@ export default function Landing() {
         <div className="marquee-track display">
           {Array.from({ length: 2 }).map((_, k) => (
             <span key={k}>
-              Who knows Tolu best? <i>✦</i> The right gift is the prize everyone wins <i>✦</i> Prices are probabilities <i>✦</i> Points, never money <i>✦</i>
+              Who knows Caleb best? <i>✦</i> The right gift is the prize everyone wins <i>✦</i> Prices are probabilities <i>✦</i> Points, never money <i>✦</i>
             </span>
           ))}
         </div>

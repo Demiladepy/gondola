@@ -25,16 +25,16 @@ describe('moderation', () => {
     expect(wordFilter('https://x.y/z').ok).toBe(false);
   });
   it('first names: one word, any script, capitalised', () => {
-    expect(cleanFirstName('tolu adeyemi')).toBe('Tolu');
+    expect(cleanFirstName('nathan brooks')).toBe('Nathan');
     expect(cleanFirstName('Zoë')).toBe('Zoë');
-    expect(cleanFirstName('Chiamaka')).toBe('Chiamaka');
+    expect(cleanFirstName('José')).toBe('José');
     expect(cleanFirstName('1234')).toBeNull();
   });
   it('handles cannot impersonate a bot', () => {
     expect(cleanHandle('Momentum Bot')).toBeNull();
     expect(cleanHandle('bot')).toBeNull();
     expect(cleanHandle('Robotics Rita')).toBe('Robotics Rita');
-    expect(cleanHandle('Sam')).toBe('Sam');
+    expect(cleanHandle('Owen')).toBe('Owen');
   });
   it('ideas are 3 to 90 characters', () => {
     expect(cleanIdea('ab')).toBeNull();
@@ -46,7 +46,7 @@ describe('moderation', () => {
 describe('AI-off card writer', () => {
   it('writes short uniform cards with a category line', () => {
     for (const raw of ['A pottery class on a Saturday', 'Tickets to a jazz night at the club downtown', 'noise cancelling headphones for the commute', 'a day pass at a spa: sauna and massage']) {
-      const c = templateCard(raw, 'Tolu');
+      const c = templateCard(raw, 'Nathan');
       expect(c.title.split(/\s+/).length, c.title).toBeLessThanOrEqual(5);
       expect(c.title).not.toMatch(/[:,;]$/);
       expect(c.title[0]).toBe(c.title[0].toUpperCase());
@@ -76,7 +76,7 @@ describe('content rules', () => {
     const kinds = ['open', 'join', 'trade', 'big', 'lead', 'swing', 'time', 'bell', 'reveal', 'idle'] as const;
     for (const kind of kinds)
       for (let i = 0; i < 30; i++) {
-        const line = templateLine({ kind, handle: 'Sam', idea: 'Jazz night', from: 0.1, to: 0.3, pct: 0.3, recipient: 'Tolu', secondsLeft: 30, ideas: 6, isBot: false } as any);
+        const line = templateLine({ kind, handle: 'Owen', idea: 'Jazz night', from: 0.1, to: 0.3, pct: 0.3, recipient: 'Nathan', secondsLeft: 30, ideas: 6, isBot: false } as any);
         if (line) expect(line, line).not.toMatch(MONEY);
       }
   });

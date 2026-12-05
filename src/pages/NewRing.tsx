@@ -41,7 +41,7 @@ export default function NewRing() {
         <div className="kicker">Start a ring</div>
         <h1 className="display">Who’s the gift for?</h1>
         <label className="lbl" htmlFor="rcp">Their first name</label>
-        <input id="rcp" className="field" required maxLength={20} placeholder="Tolu" value={recipient} onChange={(e) => setRecipient(e.target.value)} autoComplete="off" />
+        <input id="rcp" className="field" required maxLength={20} placeholder="Nathan" value={recipient} onChange={(e) => setRecipient(e.target.value)} autoComplete="off" />
         <label className="lbl">Occasion</label>
         <div className="presets">
           {OCCASIONS.map((o) => (
@@ -61,7 +61,7 @@ export default function NewRing() {
           ))}
         </div>
         <label className="lbl" htmlFor="me">Your name (you’re the host)</label>
-        <input id="me" className="field" required maxLength={18} placeholder="Sam" value={handle} onChange={(e) => setHandle(e.target.value)} autoComplete="nickname" />
+        <input id="me" className="field" required maxLength={18} placeholder="Owen" value={handle} onChange={(e) => setHandle(e.target.value)} autoComplete="nickname" />
         <div className="notice small">
           <b>What we store, and why.</b> First names, nicknames, the ideas, the sealed ranking (encrypted), and the trades, so the game works and can be verified.
           No accounts, emails or tracking. Rings are deleted {Math.round(CONFIG.retentionHoursLive / 24)} days after the reveal, and you can delete yours at any time.{' '}
