@@ -90,7 +90,23 @@ Netlify Server (region `cmh`) with Netlify Database and AI Gateway, run on 5 Dec
 
 The curtain panel on the live site read: socket round trip 47 ms, first socket open 162 ms, Netlify Database connected, AI Gateway on ([screenshot](evidence/live/screens/desktop-04-curtain.png)).
 
-**Load** ([`evidence/live/`](evidence/live)): three runs, each 50 WebSockets across 2 rings (25 human players each, plus 4 bots per ring), trading for about 33 seconds. All connections came from one IP, so Gondola's own per-IP limit of 60 sockets a minute capped the run at 50.
+**Load, 180 sockets** ([`evidence/live/load-180.json`](evidence/live/load-180.json), [`scripts/load.ts`](scripts/load.ts)): 180 WebSockets held open at once across 5 sample rings (36 human players each, plus 4 bots per ring), all trading for 45 seconds. The server's health endpoint reported 180 open sockets. Each simulated player behaves like the app: it pings every 10 s, and when its socket drops it reconnects, says hello with its key, and resends any unacknowledged trade with the same id.
+
+| | |
+|---|---|
+| Trades sent | 2,110 |
+| Acknowledged | 2,106 |
+| Settled, acknowledgement lost in a dropped socket | 4 (a resend of the same id got "duplicate": the server had settled each once) |
+| Lost, or settled twice | 0 |
+| Trade → own ack | p50 45 ms · p95 52 ms · p99 94 ms |
+| Trade → seen by another player | p50 43 ms · p95 49 ms · p99 67 ms |
+| Sockets dropped mid-run / reconnected | 10 / 10 (close code 1006: no close frame, so not closed by Gondola, which uses 1012) |
+
+The slowest acknowledgement (14.6 s) belongs to a trade whose socket dropped and had to reconnect. All connections came from one machine behind the sandbox's proxy, so they were opened 300 ms apart to stay under the per-IP limit on new sockets. Earlier runs at this size, before the test client reconnected, are kept in [`evidence/live/load-180-no-keepalive.json`](evidence/live/load-180-no-keepalive.json): the dropped sockets there lost their in-flight trades from the test's point of view.
+
+Finding that path turned up a real bug, now fixed: on reconnect, the app sends hello and its unacknowledged trades together, and if hello was still loading the ring from the database (after a restart), those trades were refused with "no ring", which the app read as "this ring is gone". Messages now wait for a pending hello. A local run that restarts the server mid-market ([`evidence/load-restart.json`](evidence/load-restart.json)) settles all 91 trades, and a unit test covers the race.
+
+**Load, 50 sockets, earlier:** three runs, each 50 WebSockets across 2 rings, trading for about 33 seconds, capped at 50 by the per-IP limit of the time (since raised for shared networks).
 
 | Run | Trades sent / acknowledged | Trade → own ack (p50 · p95 · p99) | Trade → seen by another player (p50 · p99) |
 |---|---|---|---|
@@ -98,7 +114,7 @@ The curtain panel on the live site read: socket round trip 47 ms, first socket o
 | 2 | 589 / 589 | 44 · 48 · 51 ms | 44 · 50 ms |
 | 3 | 599 / 599 | 44 · 50 · 82 ms | 43 · 65 ms |
 
-In run 1, two trades got no acknowledgement within 10 seconds. The check that tells a lost acknowledgement from a lost trade (resend the same trade id: the server answers "duplicate" if it settled it) was added after that run. Runs 2 and 3 had no missing acknowledgements, so those two remain undiagnosed.
+In run 1, two trades got no acknowledgement within 10 seconds; the check that tells a lost acknowledgement from a lost trade was added after that run, so those two remain undiagnosed.
 
 **Cold start** ([`evidence/live/cold-start.json`](evidence/live/cold-start.json)): after 11 minutes with no traffic (Netlify Server stops after 5 idle minutes), a fresh visitor started a new server instance, which reported 0 seconds of uptime. The landing page's **Try a sample ring** button was visible at 1,349 ms (static files come from the CDN, so they don't wait for the server), and the sample market's prices were on screen 2,834 ms after navigation began. One run.
 
@@ -128,17 +144,17 @@ Browser timings are single runs and move by a few hundred ms between runs (the t
 
 | | |
 |---|---|
-| Sample button → market on screen | desktop 851 ms · phone 804 ms |
-| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,652 ms |
-| Throttled phone: landing → **Try a sample ring** button visible | 3,505 ms |
-| Throttled phone: sample button → market on screen | 2,866 ms |
-| Throttled phone: tap **Buy** → confirm → points updated | 1,826 ms |
+| Sample button → market on screen | desktop 1,049 ms · phone 883 ms |
+| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,804 ms |
+| Throttled phone: landing → **Try a sample ring** button visible | 3,744 ms |
+| Throttled phone: sample button → market on screen | 2,763 ms |
+| Throttled phone: tap **Buy** → confirm → points updated | 1,928 ms |
 
 **Server-side flow** ([`evidence/smoke.txt`](evidence/smoke.txt), [`evidence/live-flow.txt`](evidence/live-flow.txt)): a sample ring's market opens 36 ms after creation, and a 20-point buy in a 6-idea market moves that idea from 16.7% to 40.3%. The live-flow script runs 52 passing checks, with AI on through a mock gateway and with AI off. These cover recipient isolation, host-only actions, delete, and moderation.
 
 **Accessibility** ([`evidence/a11y.txt`](evidence/a11y.txt), [`scripts/a11y.cjs`](scripts/a11y.cjs)): axe-core 4.14 (WCAG 2 A and AA rules plus best practice) finds no violations on 11 screens: landing (desktop and phone), new ring, join gate, market, trade sheet, party screen, reveal, replay, privacy and how-it-works. The first sweep found four problems, all fixed: the price chart had no accessible name, the on-air badge and the decoy tags were below 4.5:1 contrast, and the reaction bar sat outside any landmark. The same script plays the judge path with the keyboard alone (23 Tab presses from landing to a confirmed trade), and it passes. axe catches only part of WCAG; no one has tested Gondola with a screen reader.
 
-**Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 43 pass.
+**Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 44 pass.
 - **LMSR:** prices sum to 1, buys raise prices, costs stay positive, and the math stays stable at large quantities.
 - **Seal:** a commitment verifies, and any change to the ranking or salt fails.
 - **Moderation:** blocks abuse, spaced-out letters and links, and lets innocent words like "spicy", "cocktail" and "Scunthorpe" through.
@@ -146,6 +162,7 @@ Browser timings are single runs and move by a few hundred ms between runs (the t
 - **Schema:** the copy the server applies at start matches the migration files exactly, in order, and every statement is idempotent.
 - **Rings:** bots sit out a 1-hour ring even when the host asks for them; a ring restored after its bell was due rings it and opens the envelope at once; the recipient sees only the card's signature count before the reveal; signing again replaces your line, and unkind, empty or overlong lines are refused; the recipient and a party screen can't sign; reactions are limited to the fixed set and rate-limited; a party screen holds nobody's tokens even if it sends them; price history stays under its cap and keeps the opening point and the bell. Gift links: the recipient's snapshot never names the ring, and a ring is found from the recipient's key alone (never a sample ring).
 - **Flood guard:** one socket gets a burst of 40 messages, then 12 a second (a hello costs 10, since a gift-link hello can reach the database); it is told to slow down once, not once per message; pings are never limited.
+- **Reconnect:** trades sent right behind hello, as the app does after a reconnect, wait for the ring to load from the database instead of being refused.
 - **Link previews:** a ring's preview names the recipient and the stage, never more; names are escaped; an unknown ring falls back to the generic preview.
 
 ---
