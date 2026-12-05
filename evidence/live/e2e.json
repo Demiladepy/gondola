@@ -1,6 +1,6 @@
 {
   "base": "https://gondola-ring.netlify.app",
-  "ranAt": "2026-12-05T10:57:12.375Z",
+  "ranAt": "2026-12-05T12:17:18.621Z",
   "checks": [
     {
       "name": "desktop: persona clues shown",
@@ -158,11 +158,11 @@
     }
   ],
   "timings": {
-    "desktop_sample_click_to_market_ms": 1321,
-    "phone_sample_click_to_market_ms": 1275,
-    "throttled_landing_cta_visible_ms": 2395,
-    "throttled_first_contentful_paint_ms": 1108,
-    "throttled_sample_click_to_market_ms": 2870,
-    "throttled_trade_tap_to_points_update_ms": 1548
+    "desktop_sample_click_to_market_ms": 1289,
+    "phone_sample_click_to_market_ms": 1218,
+    "throttled_landing_cta_visible_ms": 2451,
+    "throttled_first_contentful_paint_ms": 1176,
+    "throttled_sample_click_to_market_ms": 2872,
+    "throttled_trade_tap_to_points_update_ms": 1286
   }
 }

@@ -70,15 +70,19 @@ Every number below comes from a run recorded in [`evidence/`](evidence). Nothing
 
 Netlify Server (region `cmh`) with Netlify Database and AI Gateway, run on 5 December 2026. The test client ran in a cloud sandbox whose traffic goes through an HTTPS proxy, so every time below includes that extra hop.
 
-**Browser** ([`evidence/live/e2e.json`](evidence/live/e2e.json), screenshots in [`evidence/live/screens`](evidence/live/screens)): 25 of 25 checks pass with no console errors. They cover the sample judge path on desktop and phone, and a three-browser live ring: host, recipient (phone) and guest (phone).
+**Browser** ([`evidence/live/e2e.json`](evidence/live/e2e.json), screenshots in [`evidence/live/screens`](evidence/live/screens)): 36 of 36 checks pass with no console errors. They cover the sample judge path on desktop and phone, and a four-browser live ring: host, recipient (phone), guest (phone) and a party screen, including reactions, the signed card, the gift plan and the replay. The run before this one passed every check up to the last step, then timed out after 30 seconds waiting for the throttled phone's points counter; it is not in the table.
 
 | | |
 |---|---|
-| Sample button → market on screen | desktop 1,265 ms · phone 1,284 ms |
-| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 684 ms |
-| Throttled phone: landing → **Try a sample ring** button visible | 2,208 ms |
-| Throttled phone: sample button → market on screen | 3,026 ms |
-| Throttled phone: tap **Buy** → confirm → points updated | 968 ms |
+| Sample button → market on screen | desktop 1,289 ms · phone 1,218 ms |
+| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,176 ms |
+| Throttled phone: landing → **Try a sample ring** button visible | 2,451 ms |
+| Throttled phone: sample button → market on screen | 2,872 ms |
+| Throttled phone: tap **Buy** → confirm → points updated | 1,286 ms |
+
+**A 1-hour bell with nobody watching** ([`evidence/live/long-ring.json`](evidence/live/long-ring.json), [`scripts/long-ring.ts`](scripts/long-ring.ts)): a real 1-hour ring was opened, sealed, traded and signed, then every socket was closed at 11:00 UTC and nothing touched the site for the hour. The bell was due at 12:00:25.916 UTC. The server stamped `closedAt` at 12:00:25.917, 1 ms later, so the bell-keeper had woken it on schedule. The check at 12:12, 707 seconds after the bell, found the ring already revealed with its signature intact, and landed on a fresh server instance (0 seconds of uptime): the server had gone back to sleep after the bell. One run.
+
+**Link previews**: on the live site a request with a WhatsApp user agent to a ring link got `<title>Who knows Isaac best? · Gondola</title>` and an absolute `og:image`; the party-screen link from a Slackbot user agent got `Party screen · Who knows Isaac best?`; the same link from a browser user agent got the page unchanged.
 
 The curtain panel on the live site read: socket round trip 47 ms, first socket open 162 ms, Netlify Database connected, AI Gateway on ([screenshot](evidence/live/screens/desktop-04-curtain.png)).
 

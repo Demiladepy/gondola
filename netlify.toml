@@ -28,6 +28,11 @@
   to = "/index.html"
   status = 200
 
+# Link previews for ring links (preview bots only). Declared here as well as inline so the route always registers.
+[[edge_functions]]
+  path = "/r/*"
+  function = "ring-preview"
+
 [[headers]]
   for = "/assets/*"
   [headers.values]
