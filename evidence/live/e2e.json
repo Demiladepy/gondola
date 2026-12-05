@@ -1,6 +1,6 @@
 {
   "base": "https://gondola-ring.netlify.app",
-  "ranAt": "2026-12-05T20:44:53.054Z",
+  "ranAt": "2026-12-05T23:48:46.321Z",
   "checks": [
     {
       "name": "desktop: persona clues shown",
@@ -77,7 +77,7 @@
     {
       "name": "live: the gift link and the recipient’s screen never name the ring",
       "ok": true,
-      "detail": "quirky-mango-planetarium"
+      "detail": "whimsical-pancake-pier"
     },
     {
       "name": "live: recipient ranks 12 cards (real + decoys)",
@@ -163,11 +163,11 @@
     }
   ],
   "timings": {
-    "desktop_sample_click_to_market_ms": 1800,
-    "phone_sample_click_to_market_ms": 1267,
-    "throttled_landing_cta_visible_ms": 2742,
-    "throttled_first_contentful_paint_ms": 1476,
-    "throttled_sample_click_to_market_ms": 3741,
-    "throttled_trade_tap_to_points_update_ms": 2099
+    "desktop_sample_click_to_market_ms": 1393,
+    "phone_sample_click_to_market_ms": 1276,
+    "throttled_landing_cta_visible_ms": 3188,
+    "throttled_first_contentful_paint_ms": 1408,
+    "throttled_sample_click_to_market_ms": 3339,
+    "throttled_trade_tap_to_points_update_ms": 2347
   }
 }
