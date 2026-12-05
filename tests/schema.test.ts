@@ -6,7 +6,7 @@ describe('schema', () => {
   it('server copy matches the migration files exactly, in order', () => {
     const dir = 'netlify/database/migrations';
     const files = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
-    expect(files).toEqual(['0001_init.sql', '0002_card_notes.sql']);
+    expect(files).toEqual(['0001_init.sql', '0002_card_notes.sql', '0003_gift_links.sql']);
     expect(SCHEMA_SQL).toBe(files.map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join(''));
   });
   it('every statement is idempotent', () => {

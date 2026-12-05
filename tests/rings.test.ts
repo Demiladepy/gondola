@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { Ring, type Conn } from '../server/ring';
 import { MemoryStore } from '../server/store';
 import { pushHistory } from '../shared/history';
+import { hashToken } from '../server/util';
 import { CONFIG } from '../shared/config';
 import { PERSONAS } from '../shared/content';
 import type { ServerMsg } from '../shared/protocol';
@@ -97,6 +98,22 @@ describe('the signed card', () => {
     await ring.sign(rc, 'Can I sign my own card?');
     await ring.sign(tv, 'Hello from the TV');
     expect(ring.rec.notes).toEqual([]);
+  });
+});
+
+describe('gift links', () => {
+  it('the recipient’s snapshot never names the ring; everyone else’s does', async () => {
+    const { ring, host, recipientToken } = await liveRing();
+    const rc = conn();
+    ring.attach(rc, { recipientToken });
+    expect(ring.snapshot(rc).id).toBe('');
+    expect(ring.snapshot(host).id).toBe(ring.id);
+  });
+  it('a ring is found from the recipient’s token alone, and never a sample ring', async () => {
+    const { ring, recipientToken } = await liveRing();
+    await store.saveRing(ring.toRecord(), [], new Map());
+    expect(await store.ringIdForRecipient(hashToken(recipientToken))).toBe(ring.id);
+    expect(await store.ringIdForRecipient(hashToken('not-a-real-token-at-all'))).toBeNull();
   });
 });
 

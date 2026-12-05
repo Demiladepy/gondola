@@ -20,6 +20,8 @@ Named after the basket Mathias built under BitBalloon in 2013 ([Wade Wegner, *Th
 
 A live ring (**Start a ring for someone**) does all of this with real friends. The host shares a private link with the recipient, who does the taste check on their phone and then sees only *"Your ring found your gift"*. The recipient never sees the market or the winner.
 
+The recipient's link is a **gift link**, `/g#<key>`. It carries only their key, after the `#`, which browsers never send to any server, and it never names the ring. The server finds the ring from a hash of the key, and every snapshot it sends the recipient has the ring's name blanked. So the recipient can't delete the key from their link and land on the market, or open the party screen on their own phone: they never learn the ring's address. Gondola can't stop a friend forwarding the ring's own link to them.
+
 ## For the real occasion
 
 Gift-giving happens at a party in one room, or across a group chat spread over time zones. A ring handles both.
@@ -124,15 +126,15 @@ Browser timings are single runs and move by a few hundred ms between runs (the t
 
 | | |
 |---|---|
-| Sample button → market on screen | desktop 942 ms · phone 722 ms |
-| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,648 ms |
-| Throttled phone: landing → **Try a sample ring** button visible | 3,350 ms |
-| Throttled phone: sample button → market on screen | 2,913 ms |
-| Throttled phone: tap **Buy** → confirm → points updated | 1,576 ms |
+| Sample button → market on screen | desktop 994 ms · phone 910 ms |
+| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,512 ms |
+| Throttled phone: landing → **Try a sample ring** button visible | 3,389 ms |
+| Throttled phone: sample button → market on screen | 3,034 ms |
+| Throttled phone: tap **Buy** → confirm → points updated | 1,646 ms |
 
 **Server-side flow** ([`evidence/smoke.txt`](evidence/smoke.txt), [`evidence/live-flow.txt`](evidence/live-flow.txt)): a sample ring's market opens 36 ms after creation, and a 20-point buy in a 6-idea market moves that idea from 16.7% to 40.3%. The live-flow script runs 52 passing checks, with AI on through a mock gateway and with AI off. These cover recipient isolation, host-only actions, delete, and moderation.
 
-**Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 39 pass.
+**Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 41 pass.
 - **LMSR:** prices sum to 1, buys raise prices, costs stay positive, and the math stays stable at large quantities.
 - **Seal:** a commitment verifies, and any change to the ranking or salt fails.
 - **Moderation:** blocks abuse, spaced-out letters and links, and lets innocent words like "spicy", "cocktail" and "Scunthorpe" through.

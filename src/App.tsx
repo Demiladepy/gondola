@@ -10,7 +10,10 @@ export default function App() {
   const m = path.match(/^\/r\/([a-z0-9-]+)\/?$/);
   const tv = path.match(/^\/r\/([a-z0-9-]+)\/tv\/?$/);
   let page: React.ReactNode;
-  if (tv) page = <Tv key={tv[1]} ringId={tv[1]} />;
+  // A gift link (/g#token) carries only the recipient's key, in the fragment, which browsers never send to a server.
+  const gift = path === '/g' || path === '/g/' ? location.hash.slice(1) : '';
+  if (gift) page = <RingPage key={gift} ringId={`gift-${gift.slice(0, 12)}`} giftToken={gift} />;
+  else if (tv) page = <Tv key={tv[1]} ringId={tv[1]} />;
   else if (m) page = <RingPage key={m[1]} ringId={m[1]} />;
   else if (path === '/new') page = <NewRing />;
   else if (path === '/privacy') page = <Privacy />;

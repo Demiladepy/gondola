@@ -37,7 +37,8 @@ export function ShareBox({ snap, compact = false }: { snap: RingSnapshot; compac
 export function RecipientLinkBox({ snap }: { snap: RingSnapshot }) {
   const keys = getKeys(snap.id);
   if (!snap.you.isHost || !keys.shareToken || snap.isSample) return null;
-  const url = `${location.origin}/r/${snap.id}?k=${keys.shareToken}`;
+  // The gift link names no ring: the recipient can't drop the key and land on the market.
+  const url = `${location.origin}/g#${keys.shareToken}`;
   return (
     <section className="card recipient-link">
       <div className="kicker">Only for {snap.recipient}</div>

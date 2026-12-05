@@ -95,13 +95,14 @@ async function liveRing(browser) {
   const ringUrl = host.url().split('?')[0];
   const rurl = await host.evaluate(() => {
     const id = location.pathname.split('/')[2];
-    return location.origin + '/r/' + id + '?k=' + JSON.parse(localStorage.getItem('gondola:ring:' + id)).shareToken;
+    return location.origin + '/g#' + JSON.parse(localStorage.getItem('gondola:ring:' + id)).shareToken;
   });
 
   const rc = await page(browser, { ...devices['iPhone 13'] });
   await rc.goto(rurl, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await rc.waitForSelector('[data-testid=start-taste]');
-  check('live: recipient token stripped from URL', !rc.url().includes('k='));
+  const ringName = ringUrl.split('/r/')[1];
+  check('live: the gift link and the recipient’s screen never name the ring', !rurl.includes(ringName) && !(await rc.content()).includes(ringName) && !rc.url().includes('/r/'), ringName);
   await rc.click('[data-testid=start-taste]');
   const cards = await rc.locator('.taste-card').count();
   check('live: recipient ranks 12 cards (real + decoys)', cards === 12, `${cards} cards`);

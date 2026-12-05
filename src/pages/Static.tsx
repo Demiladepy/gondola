@@ -15,7 +15,7 @@ export function Privacy() {
         <li>The lines friends write on the <b>card</b> for the recipient.</li>
         <li>The <b>gift ideas</b> and decoys.</li>
         <li>The recipient’s <b>sealed ranking</b> and its salt, encrypted at rest (AES-256-GCM) until the bell.</li>
-        <li>A hash of each private link token (host, recipient, player), never the token itself.</li>
+        <li>A hash of each private link token (host, recipient, player), never the token itself. The recipient’s gift link keeps their key after the <code>#</code>, which browsers never send to a server.</li>
       </ul>
       <h2>Why</h2>
       <p>So the market works live, survives a server restart, and so everyone can verify the envelope at the reveal.</p>

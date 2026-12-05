@@ -32,8 +32,9 @@ interface PendingTrade {
  * code), says hello with its tokens and last seen tape seq, and re-sends unacknowledged trades
  * with the same client_trade_id, which the server de-duplicates.
  */
-export function useRing(ringId: string, opts: { spectate?: boolean } = {}) {
+export function useRing(ringId: string, opts: { spectate?: boolean; gift?: boolean } = {}) {
   const spectate = !!opts.spectate;
+  const gift = !!opts.gift;
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [snap, setSnap] = useState<RingSnapshot | null>(null);
   const [conn, setConn] = useState<ConnState>('connecting');
@@ -160,7 +161,7 @@ export function useRing(ringId: string, opts: { spectate?: boolean } = {}) {
       setConn('open');
       if (firstConnectMs == null) setFirstConnectMs(Math.round(performance.now() - t0.current));
       const keys = spectate ? {} : getKeys(ringId);
-      s.send(JSON.stringify({ t: 'hello', ringId, playerToken: keys.playerToken, hostToken: keys.hostToken, recipientToken: keys.recipientToken, lastSeq: lastSeq.current, spectate: spectate || undefined } satisfies ClientMsg));
+      s.send(JSON.stringify({ t: 'hello', ringId: gift ? undefined : ringId, playerToken: keys.playerToken, hostToken: keys.hostToken, recipientToken: keys.recipientToken, lastSeq: lastSeq.current, spectate: spectate || undefined } satisfies ClientMsg));
       if (curtainOn.current) s.send(JSON.stringify({ t: 'curtain', on: true }));
       s.send(JSON.stringify({ t: 'ping', at: performance.now() } satisfies ClientMsg));
       // Re-send trades that never got an ack. Same id, so the server ignores duplicates.
@@ -181,7 +182,7 @@ export function useRing(ringId: string, opts: { spectate?: boolean } = {}) {
       const delay = ev.code === 1012 ? 0 : Math.min(8000, 400 * 2 ** n) + Math.random() * 300;
       setTimeout(connect, delay);
     };
-  }, [ringId, onMessage, firstConnectMs, spectate]);
+  }, [ringId, onMessage, firstConnectMs, spectate, gift]);
 
   useEffect(() => {
     stopped.current = false;

@@ -282,7 +282,7 @@ export class Ring {
             .map((i) => ({ id: i.id, title: i.title, line: i.line, category: i.category }))
         : null;
     return {
-      id: this.id,
+      id: hide ? '' : this.id, // a live recipient never learns the ring's address: their gift link doesn't carry it either
       recipient: this.rec.recipient,
       occasion: this.rec.occasion,
       budget: budgetLabel(this.rec.budget),

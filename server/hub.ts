@@ -6,7 +6,7 @@ import type { ClientMsg, CurtainStats } from '../shared/protocol';
 import { Ring, pickPersona, type Conn } from './ring';
 import { createStore, type Store } from './store';
 import * as ai from './ai';
-import { log, now } from './util';
+import { hashToken, log, now } from './util';
 
 export interface Meta {
   region: string | null;
@@ -131,6 +131,15 @@ export class Hub {
     return ring;
   }
 
+  /** A gift link (/g#token) never names the ring: find it from the recipient's token. */
+  async ringForRecipient(token: string): Promise<Ring | null> {
+    if (token.length < 16 || token.length > 128) return null;
+    const h = hashToken(token);
+    for (const r of this.rings.values()) if (!r.rec.isSample && r.rec.recipientTokenHash === h) return r;
+    const id = await this.store.ringIdForRecipient(h).catch(() => null);
+    return id ? this.getRing(id) : null;
+  }
+
   private uniqueName(): string {
     for (let i = 0; i < 20; i++) {
       const n = ringName();
@@ -203,7 +212,10 @@ export class Hub {
       if (m.t === 'ping') return c.send({ t: 'pong', at: m.at, serverNow: now() });
       if (m.t === 'hello') {
         if (c.ringId) this.rings.get(c.ringId)?.detach(c);
-        const ring = typeof m.ringId === 'string' ? await this.getRing(m.ringId) : null;
+        const ring =
+          typeof m.ringId === 'string' ? await this.getRing(m.ringId)
+          : typeof m.recipientToken === 'string' ? await this.ringForRecipient(m.recipientToken)
+          : null;
         if (!ring) return c.send({ t: 'error', code: 'no_ring', message: 'This ring has floated away (or never existed).' });
         c.playerId = null;
         ring.attach(c, m);

@@ -85,6 +85,8 @@ export interface Store {
   saveSeal(ringId: string, seal: SealRecord): Promise<void>;
   loadOpenRings(): Promise<RingRecord[]>;
   loadRing(id: string): Promise<RingRecord | null>;
+  /** A gift link carries only the recipient's token: find its ring by the token's hash. */
+  ringIdForRecipient(tokenHash: string): Promise<string | null>;
   deleteRing(id: string): Promise<void>;
   purgeExpired(): Promise<number>;
   close(): Promise<void>;
@@ -128,6 +130,10 @@ export class MemoryStore implements Store {
   async loadRing(id: string) {
     const r = this.rings.get(id);
     return r ? this.hydrate(r) : null;
+  }
+  async ringIdForRecipient(tokenHash: string) {
+    for (const r of this.rings.values()) if (!r.isSample && r.recipientTokenHash === tokenHash) return r.id;
+    return null;
   }
   async deleteRing(id: string) {
     this.rings.delete(id);
@@ -318,6 +324,14 @@ export class PgStore implements Store {
   async loadRing(id: string) {
     const { rows } = await this.pool.query(`SELECT * FROM rings WHERE id=$1 AND (delete_after IS NULL OR delete_after > now())`, [id]);
     return rows[0] ? this.hydrate(rows[0]) : null;
+  }
+
+  async ringIdForRecipient(tokenHash: string) {
+    const { rows } = await this.pool.query(
+      `SELECT id FROM rings WHERE recipient_token_hash=$1 AND is_sample = false AND (delete_after IS NULL OR delete_after > now()) LIMIT 1`,
+      [tokenHash],
+    );
+    return (rows[0]?.id as string | undefined) ?? null;
   }
 
   async deleteRing(id: string) {

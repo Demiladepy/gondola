@@ -137,7 +137,7 @@ export interface RingSnapshot {
 }
 
 export type ClientMsg =
-  | { t: 'hello'; ringId: string; playerToken?: string; hostToken?: string; recipientToken?: string; lastSeq?: number; spectate?: boolean }
+  | { t: 'hello'; ringId?: string; playerToken?: string; hostToken?: string; recipientToken?: string; lastSeq?: number; spectate?: boolean }
   | { t: 'join'; handle: string }
   | { t: 'trade'; clientTradeId: string; ideaId: string; spend: number }
   | { t: 'idea'; text: string }

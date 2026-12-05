@@ -1,5 +1,5 @@
 /**
- * The schema from netlify/database/migrations (0001_init.sql, then 0002_card_notes.sql), applied by the
+ * The schema from netlify/database/migrations (0001_init.sql, 0002_card_notes.sql, then 0003_gift_links.sql), applied by the
  * server itself at start. Every statement is idempotent (IF NOT EXISTS), so it is safe on every boot. This
  * lets Gondola use Netlify Database when it is enabled (NETLIFY_DB_URL) or any Postgres (DATABASE_URL) when
  * it is not. tests/schema.test.ts fails if this copy drifts from the migration files.
@@ -91,4 +91,6 @@ CREATE TABLE IF NOT EXISTS results (
 );
 -- The card the ring signs for the recipient: [{ playerId, handle, text, at }].
 ALTER TABLE rings ADD COLUMN IF NOT EXISTS notes jsonb NOT NULL DEFAULT '[]'::jsonb;
+-- Gift links carry only the recipient's token, so a ring is found by the token's hash.
+CREATE INDEX IF NOT EXISTS rings_recipient_token_hash ON rings (recipient_token_hash);
 `;

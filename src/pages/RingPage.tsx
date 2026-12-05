@@ -49,9 +49,14 @@ function JoinGate({ onJoin, onWatch, recipient }: { onJoin: (h: string) => void;
   );
 }
 
-export default function RingPage({ ringId }: { ringId: string }) {
-  // A recipient link carries their token in ?k=. Keep it, then strip it from the address bar.
+export default function RingPage({ ringId, giftToken }: { ringId: string; giftToken?: string }) {
+  // The recipient's key: from a gift link (/g#key), or an older ?k= link, which is stripped from the address bar.
   const [ready] = useState(() => {
+    if (giftToken) {
+      setKeys(ringId, { recipientToken: giftToken });
+      return true;
+    }
+    // Older recipient links carried the ring's name and their key in ?k=. Still honoured.
     const k = new URLSearchParams(location.search).get('k');
     if (k) {
       setKeys(ringId, { recipientToken: k });
@@ -59,7 +64,7 @@ export default function RingPage({ ringId }: { ringId: string }) {
     }
     return true;
   });
-  const ring = useRing(ringId);
+  const ring = useRing(ringId, { gift: !!giftToken });
   const { snap, conn } = ring;
   const [curtainOpen, setCurtainOpen] = useState(false);
   const [watching, setWatching] = useState(false);
@@ -70,7 +75,7 @@ export default function RingPage({ ringId }: { ringId: string }) {
   }, [curtainOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    document.title = snap ? `Gondola · ${snap.recipient} · ${snap.id}` : 'Gondola';
+    document.title = snap ? `Gondola · ${snap.recipient}${snap.id ? ` · ${snap.id}` : ''}` : 'Gondola';
   }, [snap?.recipient, snap?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!ready) return null;
@@ -108,7 +113,7 @@ export default function RingPage({ ringId }: { ringId: string }) {
       <div className="ring-bg" aria-hidden="true" />
       <header className="ring-bar">
         <Link to="/" className="logo" aria-label="Gondola home"><span className="word">Gondola</span></Link>
-        <div className="ring-id mono" title="This ring's generated name">{snap.id}</div>
+        {snap.id && <div className="ring-id mono" title="This ring's generated name">{snap.id}</div>}
         <div className="ring-bar-right">
           {conn !== 'open' && <span className="conn mono" role="status">{conn === 'reconnecting' ? 'Reconnecting…' : 'Connecting…'}</span>}
           {ring.pendingCount > 0 && <span className="conn mono">sending {ring.pendingCount}…</span>}
