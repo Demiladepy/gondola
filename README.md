@@ -22,6 +22,8 @@ A live ring (**Start a ring for someone**) does all of this with real friends. T
 
 The recipient's link is a **gift link**, `/g#<key>`. It carries only their key, after the `#`, which browsers never send to any server, and it never names the ring. The server finds the ring from a hash of the key, and every snapshot it sends the recipient has the ring's name blanked. So the recipient can't delete the key from their link and land on the market, or open the party screen on their own phone: they never learn the ring's address. Gondola can't stop a friend forwarding the ring's own link to them.
 
+The host can **Copy my host link** (`/r/<ring>#host=<keys>`) to keep hosting from another device: a new phone, or a laptop for the party screen. The keys also ride in the fragment and are wiped from the address bar on arrival, so a lost phone doesn't strand the ring in the ideas phase.
+
 ## For the real occasion
 
 Gift-giving happens at a party in one room, or across a group chat spread over time zones. A ring handles both.
@@ -118,29 +120,30 @@ These ran on the Netlify Server harness (`scripts/dev-server.ts`) in one contain
 - **SIGTERM** (graceful): back up with a snapshot served 232 ms after restart. Market state exact (every share count matches, max diff 0), players, holdings and points restored. A trade resent with the same id is ignored. Bots resume.
 - **SIGKILL** (hard): back up in 229 ms. Players, holdings and human trades restored. Lost 2 bot tape entries, which is at most one unflushed 1-second batch (across three runs: 0, 1 and 2).
 
-**Browser** ([`evidence/e2e.json`](evidence/e2e.json), screenshots in [`evidence/screens`](evidence/screens)): 36 of 36 checks pass, with no console errors, for:
+**Browser** ([`evidence/e2e.json`](evidence/e2e.json), screenshots in [`evidence/screens`](evidence/screens)): 37 of 37 checks pass, with no console errors, for:
 - the sample judge path on desktop (1440×900) and phone (iPhone 13 emulation);
-- the full live-ring flow with host, recipient, guest and a party screen in four separate browsers: the recipient sees the card's signature count but not its words until the reveal, reactions reach the recipient and the party screen, the recipient's own reaction is marked as theirs, the gift plan and the signed card appear after the reveal (the card on the recipient's screen too, the plan never), and the replay plays through to the bell.
+- the full live-ring flow with host, recipient, guest and a party screen in four separate browsers, plus a fifth that picks up hosting from the host link: the recipient's gift link and screen never name the ring, the recipient sees the card's signature count but not its words until the reveal, reactions reach the recipient and the party screen, the recipient's own reaction is marked as theirs, the gift plan and the signed card appear after the reveal (the card on the recipient's screen too, the plan never), and the replay plays through to the bell.
 
 Browser timings are single runs and move by a few hundred ms between runs (the throttled ones most).
 
 | | |
 |---|---|
-| Sample button → market on screen | desktop 994 ms · phone 910 ms |
-| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,512 ms |
-| Throttled phone: landing → **Try a sample ring** button visible | 3,389 ms |
-| Throttled phone: sample button → market on screen | 3,034 ms |
-| Throttled phone: tap **Buy** → confirm → points updated | 1,646 ms |
+| Sample button → market on screen | desktop 1,022 ms · phone 815 ms |
+| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,508 ms |
+| Throttled phone: landing → **Try a sample ring** button visible | 3,687 ms |
+| Throttled phone: sample button → market on screen | 2,860 ms |
+| Throttled phone: tap **Buy** → confirm → points updated | 2,055 ms |
 
 **Server-side flow** ([`evidence/smoke.txt`](evidence/smoke.txt), [`evidence/live-flow.txt`](evidence/live-flow.txt)): a sample ring's market opens 36 ms after creation, and a 20-point buy in a 6-idea market moves that idea from 16.7% to 40.3%. The live-flow script runs 52 passing checks, with AI on through a mock gateway and with AI off. These cover recipient isolation, host-only actions, delete, and moderation.
 
-**Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 41 pass.
+**Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 43 pass.
 - **LMSR:** prices sum to 1, buys raise prices, costs stay positive, and the math stays stable at large quantities.
 - **Seal:** a commitment verifies, and any change to the ranking or salt fails.
 - **Moderation:** blocks abuse, spaced-out letters and links, and lets innocent words like "spicy", "cocktail" and "Scunthorpe" through.
 - **Content:** the AI-off card writer works, the personas are complete, and there are no money words.
 - **Schema:** the copy the server applies at start matches the migration files exactly, in order, and every statement is idempotent.
-- **Rings:** bots sit out a 1-hour ring even when the host asks for them; a ring restored after its bell was due rings it and opens the envelope at once; the recipient sees only the card's signature count before the reveal; signing again replaces your line, and unkind, empty or overlong lines are refused; the recipient and a party screen can't sign; reactions are limited to the fixed set and rate-limited; a party screen holds nobody's tokens even if it sends them; price history stays under its cap and keeps the opening point and the bell.
+- **Rings:** bots sit out a 1-hour ring even when the host asks for them; a ring restored after its bell was due rings it and opens the envelope at once; the recipient sees only the card's signature count before the reveal; signing again replaces your line, and unkind, empty or overlong lines are refused; the recipient and a party screen can't sign; reactions are limited to the fixed set and rate-limited; a party screen holds nobody's tokens even if it sends them; price history stays under its cap and keeps the opening point and the bell. Gift links: the recipient's snapshot never names the ring, and a ring is found from the recipient's key alone (never a sample ring).
+- **Flood guard:** one socket gets a burst of 40 messages, then 12 a second (a hello costs 10, since a gift-link hello can reach the database); it is told to slow down once, not once per message; pings are never limited.
 - **Link previews:** a ring's preview names the recipient and the stage, never more; names are escaped; an unknown ring falls back to the generic preview.
 
 ---

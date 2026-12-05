@@ -1,6 +1,6 @@
 {
-  "base": "http://localhost:8898",
-  "ranAt": "2026-12-05T20:34:16.721Z",
+  "base": "http://localhost:8888",
+  "ranAt": "2026-12-05T20:38:52.929Z",
   "checks": [
     {
       "name": "desktop: persona clues shown",
@@ -71,9 +71,13 @@
       "detail": ""
     },
     {
+      "name": "host link: another device hosts as the same player, keys stripped from the address bar",
+      "ok": true
+    },
+    {
       "name": "live: the gift link and the recipient’s screen never name the ring",
       "ok": true,
-      "detail": "velvet-teacup-pier"
+      "detail": "rowdy-nugget-gazebo"
     },
     {
       "name": "live: recipient ranks 12 cards (real + decoys)",
@@ -159,11 +163,11 @@
     }
   ],
   "timings": {
-    "desktop_sample_click_to_market_ms": 994,
-    "phone_sample_click_to_market_ms": 910,
-    "throttled_landing_cta_visible_ms": 3389,
-    "throttled_first_contentful_paint_ms": 1512,
-    "throttled_sample_click_to_market_ms": 3034,
-    "throttled_trade_tap_to_points_update_ms": 1646
+    "desktop_sample_click_to_market_ms": 1022,
+    "phone_sample_click_to_market_ms": 815,
+    "throttled_landing_cta_visible_ms": 3687,
+    "throttled_first_contentful_paint_ms": 1508,
+    "throttled_sample_click_to_market_ms": 2860,
+    "throttled_trade_tap_to_points_update_ms": 2055
   }
 }

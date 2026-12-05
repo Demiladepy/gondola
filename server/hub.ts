@@ -199,6 +199,29 @@ export class Hub {
     if (c.ringId) this.rings.get(c.ringId)?.detach(c);
   }
 
+  /**
+   * Per-socket flood guard: a token bucket (burst CONFIG.msgBurst, refilled at CONFIG.msgPerSec), with
+   * hellos counted at ten times the cost since a gift-link hello can reach the database. One process runs
+   * every ring, so one noisy socket must not slow the others. Pings are free.
+   */
+  private buckets = new WeakMap<Conn, { tokens: number; at: number; warned: number }>();
+  private allow(c: Conn, cost: number) {
+    const t = now();
+    const b = this.buckets.get(c) ?? { tokens: CONFIG.msgBurst, at: t, warned: 0 };
+    b.tokens = Math.min(CONFIG.msgBurst, b.tokens + ((t - b.at) / 1000) * CONFIG.msgPerSec);
+    b.at = t;
+    this.buckets.set(c, b);
+    if (b.tokens < cost) {
+      if (t - b.warned > 2000) {
+        b.warned = t;
+        c.send({ t: 'error', code: 'slow', message: 'Easy there: too many messages at once.' });
+      }
+      return false;
+    }
+    b.tokens -= cost;
+    return true;
+  }
+
   async onMessage(c: Conn, raw: string) {
     if (raw.length > 4096) return c.send({ t: 'error', code: 'size', message: 'Message too large.' });
     let m: ClientMsg;
@@ -210,6 +233,7 @@ export class Hub {
     if (!m || typeof m !== 'object' || typeof (m as { t?: unknown }).t !== 'string') return;
     try {
       if (m.t === 'ping') return c.send({ t: 'pong', at: m.at, serverNow: now() });
+      if (!this.allow(c, m.t === 'hello' ? 10 : 1)) return;
       if (m.t === 'hello') {
         if (c.ringId) this.rings.get(c.ringId)?.detach(c);
         const ring =

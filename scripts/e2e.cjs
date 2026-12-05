@@ -89,6 +89,17 @@ async function liveRing(browser) {
     await host.waitForTimeout(200);
   }
   await shot(host, 'live-01-ideas');
+  // The host link moves hosting to another device: the same host, the same player, keys gone from the address bar.
+  const hostLink = await host.evaluate(() => {
+    const id = location.pathname.split('/')[2];
+    const k = JSON.parse(localStorage.getItem('gondola:ring:' + id));
+    return location.origin + '/r/' + id + '#host=' + k.hostToken + '~' + k.playerToken;
+  });
+  const host2 = await page(browser, { ...devices['Pixel 7'] });
+  await host2.goto(hostLink, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await host2.waitForSelector('button:has-text("Lock ideas")', { timeout: 20000 });
+  check('host link: another device hosts as the same player, keys stripped from the address bar', !host2.url().includes('#') && (await host2.locator('[data-testid=join]').count()) === 0);
+  await host2.context().close();
   await host.click('button:has-text("Lock ideas")');
   await host.waitForSelector('text=Waiting for Nathan', { timeout: 20000 });
   await shot(host, 'live-02-host-waiting');

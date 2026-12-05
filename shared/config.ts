@@ -39,6 +39,9 @@ export const CONFIG = {
   historyPoints: 240,
   /** Live reactions: a fixed set, so nothing typed ever floats across the screen. */
   reactions: ['🎉', '🔥', '😂', '😮', '💛', '👀'],
+  /** Per-socket flood guard: burst of messages, then this many a second. A fast human trades about twice a second. */
+  msgBurst: 40,
+  msgPerSec: 12,
   reactionsPerWindow: 5,
   reactionWindowMs: 3000,
   /** The card the ring signs for the recipient. */

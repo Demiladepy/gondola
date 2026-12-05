@@ -7,7 +7,7 @@ import { getKeys, clearKeys } from '../lib/storage';
 import { pts } from '../lib/format';
 import Loading from '../components/Loading';
 import Curtain from '../components/Curtain';
-import { Countdown, MuteButton, Modal, Toasts } from '../components/bits';
+import { Copy, Countdown, MuteButton, Modal, Toasts } from '../components/bits';
 import Market, { Ticker } from './Market';
 import { IdeasPhase, Normalising, WaitingForSeal, TasteCheck, RecipientWaiting } from './Phases';
 import Reveal, { BellOverlay } from './Reveal';
@@ -55,6 +55,12 @@ export default function RingPage({ ringId, giftToken }: { ringId: string; giftTo
     if (giftToken) {
       setKeys(ringId, { recipientToken: giftToken });
       return true;
+    }
+    // A host link (#host=<hostKey>~<playerKey>) moves hosting to another device. The keys stay in the fragment.
+    const hm = location.hash.match(/^#host=([A-Za-z0-9_-]{16,128})~([A-Za-z0-9_-]{16,128})$/);
+    if (hm) {
+      setKeys(ringId, { hostToken: hm[1], playerToken: hm[2] });
+      history.replaceState(null, '', `/r/${ringId}`);
     }
     // Older recipient links carried the ring's name and their key in ?k=. Still honoured.
     const k = new URLSearchParams(location.search).get('k');
@@ -151,6 +157,13 @@ export default function RingPage({ ringId, giftToken }: { ringId: string; giftTo
 
       {snap.you.isHost && !snap.isSample && (
         <div className="host-foot">
+          {getKeys(snap.id).hostToken && getKeys(snap.id).playerToken && (
+            <Copy
+              text={`${location.origin}/r/${snap.id}#host=${getKeys(snap.id).hostToken}~${getKeys(snap.id).playerToken}`}
+              label="Copy my host link"
+              className="btn btn-sm btn-ghost"
+            />
+          )}
           <button className="btn btn-sm btn-ghost" onClick={() => setConfirmDelete(true)}>Delete this ring</button>
         </div>
       )}
