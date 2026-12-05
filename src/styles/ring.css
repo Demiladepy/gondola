@@ -98,7 +98,7 @@
 .fm { border-radius: 18px; padding: 14px 16px; background: linear-gradient(135deg, rgba(255,45,135,0.16), rgba(255,166,61,0.08)); border: 1px solid rgba(255, 90, 122, 0.35); }
 .fm-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
 .fm-head .display { font-size: 22px; letter-spacing: 0.04em; }
-.onair { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; padding: 3px 7px; border-radius: 4px; background: var(--magenta); color: white; animation: pulseText 1.6s ease-in-out infinite; }
+.onair { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; padding: 3px 7px; border-radius: 4px; background: var(--magenta); color: var(--ink); font-weight: 700; animation: pulseText 1.6s ease-in-out infinite; }
 .fm-line { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
 .fm-line.now { color: var(--cream); font-size: 17px; font-weight: 600; animation: rise 0.5s var(--ease); }
 .ai-tag { font-size: 9px; margin-left: 8px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--sun); color: var(--sun); vertical-align: 2px; }
@@ -141,7 +141,8 @@
 .ranking ol { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
 .rank-card { display: grid; grid-template-columns: 44px 1fr auto auto; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(42,19,71,0.55); animation: cardIn 0.6s var(--bounce) both; animation-delay: calc(var(--i) * 0.11s); }
 @keyframes cardIn { from { transform: translateY(-120px) rotateX(70deg) scale(0.8); opacity: 0 } }
-.rank-card.decoy { opacity: 0.5; background: transparent; border-style: dashed; }
+.rank-card.decoy { background: transparent; border-style: dashed; color: var(--muted); }
+.rank-card.decoy :is(b, strong, .display) { color: var(--muted); }
 .rank-n { font-size: 30px; color: var(--muted); }
 .rank-title { font-weight: 600; }
 .decoy-tag { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); padding: 2px 6px; border-radius: 4px; }

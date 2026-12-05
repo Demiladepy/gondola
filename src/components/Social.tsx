@@ -31,7 +31,7 @@ export function ReactionBar({ api }: { api: RingApi }) {
   };
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   return (
-    <div className={`react-bar ${open ? 'open' : ''}`} role="group" aria-label="Send a reaction to everyone in the ring">
+    <aside className={`react-bar ${open ? 'open' : ''}`} aria-label="Send a reaction to everyone in the ring">
       <button
         className="react-btn react-toggle"
         aria-expanded={open}
@@ -45,7 +45,7 @@ export function ReactionBar({ api }: { api: RingApi }) {
           {e}
         </button>
       ))}
-    </div>
+    </aside>
   );
 }
 

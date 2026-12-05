@@ -136,6 +136,8 @@ Browser timings are single runs and move by a few hundred ms between runs (the t
 
 **Server-side flow** ([`evidence/smoke.txt`](evidence/smoke.txt), [`evidence/live-flow.txt`](evidence/live-flow.txt)): a sample ring's market opens 36 ms after creation, and a 20-point buy in a 6-idea market moves that idea from 16.7% to 40.3%. The live-flow script runs 52 passing checks, with AI on through a mock gateway and with AI off. These cover recipient isolation, host-only actions, delete, and moderation.
 
+**Accessibility** ([`evidence/a11y.txt`](evidence/a11y.txt), [`scripts/a11y.cjs`](scripts/a11y.cjs)): axe-core 4.14 (WCAG 2 A and AA rules plus best practice) finds no violations on 11 screens: landing (desktop and phone), new ring, join gate, market, trade sheet, party screen, reveal, replay, privacy and how-it-works. The first sweep found five, all fixed: the price chart had no accessible name, the on-air badge and the decoy tags were below 4.5:1 contrast, and the reaction bar sat outside any landmark. axe catches only part of WCAG; no one has tested Gondola with a screen reader.
+
 **Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 43 pass.
 - **LMSR:** prices sum to 1, buys raise prices, costs stay positive, and the math stays stable at large quantities.
 - **Seal:** a commitment verifies, and any change to the ranking or salt fails.

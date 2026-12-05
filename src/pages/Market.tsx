@@ -18,7 +18,7 @@ export function Chart({ snap, span, tall = false }: { snap: RingSnapshot; span?:
   const y = (p: number) => H - 8 - p * (H - 16);
   return (
     <figure className="chart" aria-label="Probability of each idea over time">
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Price history: every idea's line over time">
         {[0.25, 0.5, 0.75].map((g) => (
           <line key={g} x1="0" x2={W} y1={y(g)} y2={y(g)} stroke="rgba(255,244,227,0.08)" strokeDasharray="4 6" />
         ))}
