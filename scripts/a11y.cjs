@@ -26,11 +26,40 @@ async function audit(p, name) {
   const t = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   await t.goto(BASE + '/r/' + id + '/tv'); await t.waitForTimeout(2500); await audit(t, 'party screen');
   await p.click('[data-testid=ring-bell]').catch(e => console.log('no bell', e.message));
-  await p.waitForSelector('.plan, .reveal', { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(4000); await audit(p, 'reveal'); await p.screenshot({ path: 'evidence/screens/a11y-reveal.png' });
+  await p.waitForSelector('.plan, .reveal', { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(4000); await audit(p, 'reveal');
   await p.click('[data-testid=replay-open]').catch(() => {}); await p.waitForTimeout(1000); await audit(p, 'replay');
   for (const x of ['/privacy', '/how']) { await p.goto(BASE + x); await p.waitForTimeout(800); await audit(p, x); }
   const ph = await b.newPage({ ...devices['iPhone 13'] });
   await ph.goto(BASE + '/'); await ph.waitForTimeout(1500); await audit(ph, 'phone landing');
+  // Keyboard only: landing → sample → join → buy → confirm, with no mouse.
+  const k = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  await k.goto(BASE + '/'); await k.waitForSelector('[data-testid=try-sample]');
+  let steps = 0;
+  const tabTo = async (sel) => {
+    for (let i = 0; i < 80; i++) {
+      await k.keyboard.press('Tab'); steps++;
+      if (await k.evaluate((s) => document.activeElement?.matches(s), sel)) return true;
+    }
+    return false;
+  };
+  const ok = [];
+  ok.push(['tab to Try a sample ring', await tabTo('[data-testid=try-sample]')]);
+  await k.keyboard.press('Enter');
+  await k.waitForSelector('[data-testid=handle]');
+  ok.push(['handle field focused on open', await k.evaluate(() => document.activeElement?.matches('[data-testid=handle]'))]);
+  await k.keyboard.type('Keys'); await k.keyboard.press('Enter');
+  await k.waitForSelector('[data-testid=handle]', { state: 'detached' });
+  await k.waitForSelector('.idea .buy');
+  ok.push(['the join dialog closed and handed focus back to the page', await k.evaluate(() => !document.activeElement || document.activeElement === document.body || !document.activeElement.closest('[role=dialog]'))]);
+  ok.push(['tab to a Buy button', await tabTo('.idea .buy')]);
+  const before = await k.locator('.points b').innerText();
+  await k.keyboard.press('Enter');
+  await k.waitForSelector('[data-testid=confirm-buy]');
+  ok.push(['tab to Confirm', await tabTo('[data-testid=confirm-buy]')]);
+  await k.keyboard.press('Enter');
+  ok.push(['points changed', await k.waitForFunction((b) => document.querySelector('.points b')?.textContent !== b, before, { timeout: 10000 }).then(() => true, () => false)]);
+  console.log('\n== keyboard only (' + steps + ' Tab presses)');
+  for (const [n, v] of ok) console.log((v ? 'PASS  ' : 'FAIL  ') + n);
   await b.close();
   console.log('\naxe-core ' + require('axe-core/package.json').version + ', ' + new Date().toISOString());
 })();

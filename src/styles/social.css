@@ -19,13 +19,17 @@
 .react-btn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; font-size: 22px; cursor: pointer; transition: transform 0.15s var(--bounce), background 0.15s; }
 .react-btn:hover { background: rgba(255,244,227,0.1); transform: scale(1.18); }
 .react-btn:active { transform: scale(0.9); }
-.react-toggle { display: none; }
+.react-toggle { display: block; font-size: 20px; color: var(--cream); }
+/* Folded by default on every screen, so it never sits on top of an idea card. */
+.react-bar:not(.open) .react-emoji-btn { display: none; }
+.react-bar:not(.open) { padding: 4px; }
+.ring-body { padding-bottom: 72px; }
+/* Above the market ticker when it runs along the bottom. Phones already sit higher. */
+@media (min-width: 641px) { .ring:has(.ticker) .react-bar { bottom: calc(54px + env(safe-area-inset-bottom)); } }
 @media (max-width: 640px) {
   .react-bar { left: 10px; bottom: calc(var(--badge-room) + 6px + env(safe-area-inset-bottom)); }
   .react-btn { width: 36px; height: 36px; font-size: 19px; }
-  .react-toggle { display: block; font-size: 18px; color: var(--cream); }
-  .react-bar:not(.open) .react-emoji-btn { display: none; }
-  .react-bar:not(.open) { padding: 4px; }
+  .react-toggle { font-size: 18px; }
   .ring-bar .tv-link { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -21,4 +21,12 @@
 
 == phone landing
 
-axe-core 4.14.1, 2026-12-05T22:51:55.410Z
+== keyboard only (23 Tab presses)
+PASS  tab to Try a sample ring
+PASS  handle field focused on open
+PASS  the join dialog closed and handed focus back to the page
+PASS  tab to a Buy button
+PASS  tab to Confirm
+PASS  points changed
+
+axe-core 4.14.1, 2026-12-05T22:54:21.253Z
