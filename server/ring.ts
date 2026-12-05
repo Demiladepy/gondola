@@ -353,8 +353,8 @@ export class Ring {
     if (this.rec.phase === 'revealed') return c.send({ t: 'error', code: 'over', message: 'This ring has already opened its envelope.' });
     let handle = cleanHandle(raw);
     if (!handle) return c.send({ t: 'error', code: 'handle', message: 'Pick a short name (letters and numbers, and no “bot”).' });
-    const mod = await ai.moderate(handle, this.aiBudget);
-    if (!mod.ok) return c.send({ t: 'error', code: 'handle', message: mod.reason ?? 'Try another name.' });
+    // Handles are one short word of letters and numbers, already through the word filter in cleanHandle,
+    // so joining never waits on an AI call.
     const taken = new Set(this.rec.players.map((p) => p.handle.toLowerCase()));
     let n = 2;
     const base = handle;
@@ -404,7 +404,7 @@ export class Ring {
     if (this.realIdeas.length >= CONFIG.maxRealIdeas) return c.send({ t: 'error', code: 'cap', message: `The board holds ${CONFIG.maxRealIdeas} ideas.` });
     if (this.realIdeas.filter((i) => i.author === p.handle).length >= 3) return c.send({ t: 'error', code: 'cap', message: 'Three ideas each, so everyone gets a say.' });
     if (this.realIdeas.some((i) => i.raw.toLowerCase() === idea.toLowerCase())) return c.send({ t: 'error', code: 'dupe', message: 'That one’s already on the board.' });
-    const mod = await ai.moderate(idea, this.aiBudget);
+    const mod = await ai.moderate(idea, 'idea', this.aiBudget);
     if (!mod.ok) return c.send({ t: 'error', code: 'idea', message: mod.reason ?? 'Try different words.' });
     if (this.rec.phase !== 'ideas' || this.realIdeas.length >= CONFIG.maxRealIdeas) return;
     this.pushIdea(idea, p.handle);

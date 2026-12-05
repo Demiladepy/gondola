@@ -1,0 +1,57 @@
+{
+  "base": "https://gondola-ring.netlify.app",
+  "ranAt": "2026-12-05T09:37:55.719Z",
+  "checks": [
+    {
+      "name": "desktop: persona clues shown",
+      "ok": true
+    },
+    {
+      "name": "desktop: bots are labelled",
+      "ok": true
+    },
+    {
+      "name": "desktop: trade spent points",
+      "ok": true,
+      "detail": "100 → 90"
+    },
+    {
+      "name": "desktop: curtain shows LMSR table",
+      "ok": true
+    },
+    {
+      "name": "desktop: browser verified the seal",
+      "ok": true
+    },
+    {
+      "name": "desktop: private rank shown",
+      "ok": true
+    },
+    {
+      "name": "desktop: verify panel matches",
+      "ok": true
+    },
+    {
+      "name": "desktop: no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone: persona clues shown",
+      "ok": true
+    },
+    {
+      "name": "phone: bots are labelled",
+      "ok": true
+    },
+    {
+      "name": "run completed",
+      "ok": false,
+      "detail": "locator.innerText: Timeout 30000ms exceeded."
+    }
+  ],
+  "timings": {
+    "desktop_sample_click_to_market_ms": 1775,
+    "phone_sample_click_to_market_ms": 1333
+  }
+}

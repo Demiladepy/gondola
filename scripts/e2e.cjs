@@ -7,8 +7,12 @@ const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8888';
-const OUT = path.join(__dirname, '..', 'evidence');
+const REMOTE = !/localhost|127\.0\.0\.1/.test(BASE);
+const OUT = path.join(__dirname, '..', 'evidence', REMOTE ? 'live' : '');
 const SHOTS = path.join(OUT, 'screens');
+// In a sandbox whose traffic goes through an HTTPS proxy, Chromium must use it too.
+const PROXY = REMOTE && (process.env.HTTPS_PROXY || process.env.https_proxy);
+const CTX = PROXY ? { ignoreHTTPSErrors: true } : {};
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const results = { base: BASE, ranAt: new Date().toISOString(), checks: [], timings: {} };
@@ -16,7 +20,7 @@ const check = (name, ok, detail) => { results.checks.push({ name, ok: !!ok, deta
 const shot = (p, name, full) => p.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: !!full });
 
 async function page(browser, opts) {
-  const ctx = await browser.newContext(opts);
+  const ctx = await browser.newContext({ ...CTX, ...opts });
   const p = await ctx.newPage();
   p.errors = [];
   p.on('pageerror', (e) => p.errors.push(e.message));
@@ -159,7 +163,7 @@ async function throttled(browser) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(PROXY ? { proxy: { server: PROXY } } : {});
   try {
     await judgePath(browser, 'desktop', { viewport: { width: 1440, height: 900 } });
     await judgePath(browser, 'phone', { ...devices['iPhone 13'] });

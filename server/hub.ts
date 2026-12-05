@@ -152,7 +152,7 @@ export class Hub {
     const { cleanHandle } = await import('../shared/moderation');
     const handle = cleanHandle(input.handle);
     if (!handle) throw new Error('Your name: short, letters and numbers.');
-    const mod = await ai.moderate(`${recipient} ${handle}`);
+    const mod = await ai.moderate(`${recipient} ${handle}`, 'names');
     if (!mod.ok) throw new Error(mod.reason ?? 'Try different names.');
     const { ring, hostToken, recipientToken } = Ring.create(
       { recipient, occasion, budget, isSample: false, marketSeconds: input.marketSeconds },

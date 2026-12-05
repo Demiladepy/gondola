@@ -22,7 +22,7 @@ const mock = http.createServer(async (req, res) => {
   const sys: string = j.system;
   aiCalls.push(sys.slice(0, 30));
   let text = '';
-  if (sys.startsWith('You moderate')) text = j.messages[0].content.includes('meanword') ? '{"ok":false,"reason":"Let’s keep it kind."}' : '{"ok":true}';
+  if (sys.startsWith('You screen')) text = j.messages[0].content.includes('meanword') ? '{"ok":false}' : '{"ok":true}';
   else if (sys.startsWith('You suggest')) text = '{"ideas":["Sunset kayak tour","Handmade leather journal"]}';
   else if (sys.startsWith('You rewrite')) {
     const u = JSON.parse(j.messages[0].content);

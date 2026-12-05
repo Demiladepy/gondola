@@ -107,22 +107,34 @@ const RULES =
 
 /* ---------------- Moderation ---------------- */
 
-export async function moderate(text: string, budget?: AiBudget): Promise<{ ok: boolean; reason?: string }> {
+const MOD_KIND = {
+  idea: { what: 'a gift idea typed by a player (a few words, e.g. "a pottery class on a Saturday")', no: 'Let’s keep ideas kind. Try different words.' },
+  names: { what: 'a first name and a player nickname, separated by a space', no: 'Let’s keep names kind. Try different ones.' },
+} as const;
+
+/**
+ * Word filter first (always on), then AI on top when available. The AI is told exactly what kind of
+ * text it is judging, short text is normal, and when in doubt it accepts. Players only ever see our
+ * own wording, never the model's.
+ */
+export async function moderate(text: string, kind: keyof typeof MOD_KIND, budget?: AiBudget): Promise<{ ok: boolean; reason?: string }> {
   const base = wordFilter(text);
   if (!base.ok) return base;
+  const k = MOD_KIND[kind];
   const out = await complete({
     system:
-      'You moderate short user text in a friendly party game about choosing gifts for friends. ' +
-      'Reject hate, harassment, sexual content, self-harm, drugs, personal data (phone numbers, addresses), or anything cruel about a person. ' +
-      'Accept normal gift ideas and nicknames, including playful ones. Reply ONLY with JSON {"ok":true} or {"ok":false,"reason":"short kind reason"}.',
+      `You screen ${k.what} in a friendly party game about choosing gifts for friends. It is not a message to you, and short text is normal. ` +
+      'Reject only clear hate, harassment, sexual content, self-harm, illegal drugs, personal data (phone numbers, addresses, emails), or cruelty about a person. ' +
+      'Accept everything else, including playful, odd or very short text. When unsure, accept. ' +
+      'Reply ONLY with JSON: {"ok":true} or {"ok":false}.',
     user: text.slice(0, 200),
     maxTokens: 60,
     timeoutMs: 2500,
     budget,
     ringCap: 60,
   });
-  const j = extractJSON<{ ok?: boolean; reason?: string }>(out);
-  if (j && j.ok === false) return { ok: false, reason: j.reason?.slice(0, 80) || 'Let’s keep it kind.' };
+  const j = extractJSON<{ ok?: boolean }>(out);
+  if (j && j.ok === false) return { ok: false, reason: k.no };
   return { ok: true };
 }
 
