@@ -29,6 +29,7 @@ Gift-giving happens at a party in one room, or across a group chat spread over t
 - **Live reactions.** Six fixed emoji float across every screen in the ring, the recipient's and the party screen's included. They travel over the same WebSocket as trades, are rate-limited per screen, and are never stored. Nothing typed ever floats. The recipient can cheer back, and their reactions are marked as theirs.
 - **Sign the card.** Each friend writes one line (up to 140 characters, moderated like ideas). While the market runs, the recipient sees only how many friends have signed. The card opens on their surprise screen after the reveal, the one thing from the ring they get to read.
 - **The gift plan.** After the reveal, players get the plan: the gift, a plan B (the recipient's next real pick from their own sealed ranking), the budget, and who held the winning idea at the bell. One button copies it to send to whoever is buying.
+- **Link previews.** Paste a ring link into a group chat and the preview says *"Who knows Nathan best?"* and what stage the ring is at. An Edge Function (`netlify/edge-functions/ring-preview.ts`) rewrites the page's title and Open Graph tags, only for known link-preview bots; people get the page untouched. It never shows an idea, a price or the result.
 - **Replay.** Watch the whole market again from the price history saved in Netlify Database, with every lead change marked and the bell at the end. The history thins its older half when it fills, so a 1-day ring replays from its first trade.
 
 ## Why it needs Netlify Server
@@ -41,6 +42,7 @@ Gift-giving happens at a party in one room, or across a group chat spread over t
 | Lifecycle hooks | `onStart` restores open rings from Netlify Database. `onHealthCheck` reports socket and ring utilization. `onShutdown` flushes everything, then closes sockets with code 1012 so clients reconnect at once. |
 | Netlify Database | Rings, ideas, players, tape and seals persist (`netlify/database/migrations`). Human trades are written immediately, everything else in a 1-second batch. |
 | Scheduled Functions | `bell-keeper` checks Netlify Database each minute and wakes the server only when a long ring's bell is due, so the bell rings on time with nobody connected. `keep-warm` pings during the judging window. |
+| Edge Functions | `ring-preview` names the ring in chat link previews, for preview bots only. |
 | AI Gateway | Card rewriting (one voice for every card, plus decoys), idea suggestions, moderation and commentary. Hard caps per ring and per day; every call has a non-AI fallback. |
 
 ## The seal, honestly
@@ -126,13 +128,14 @@ Browser timings are single runs and move by a few hundred ms between runs (the t
 
 **Server-side flow** ([`evidence/smoke.txt`](evidence/smoke.txt), [`evidence/live-flow.txt`](evidence/live-flow.txt)): a sample ring's market opens 36 ms after creation, and a 20-point buy in a 6-idea market moves that idea from 16.7% to 40.3%. The live-flow script runs 52 passing checks, with AI on through a mock gateway and with AI off. These cover recipient isolation, host-only actions, delete, and moderation.
 
-**Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 36 pass.
+**Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 39 pass.
 - **LMSR:** prices sum to 1, buys raise prices, costs stay positive, and the math stays stable at large quantities.
 - **Seal:** a commitment verifies, and any change to the ranking or salt fails.
 - **Moderation:** blocks abuse, spaced-out letters and links, and lets innocent words like "spicy", "cocktail" and "Scunthorpe" through.
 - **Content:** the AI-off card writer works, the personas are complete, and there are no money words.
 - **Schema:** the copy the server applies at start matches the migration files exactly, in order, and every statement is idempotent.
 - **Rings:** bots sit out a 1-hour ring even when the host asks for them; a ring restored after its bell was due rings it and opens the envelope at once; the recipient sees only the card's signature count before the reveal; signing again replaces your line, and unkind, empty or overlong lines are refused; the recipient and a party screen can't sign; reactions are limited to the fixed set and rate-limited; a party screen holds nobody's tokens even if it sends them; price history stays under its cap and keeps the opening point and the bell.
+- **Link previews:** a ring's preview names the recipient and the stage, never more; names are escaped; an unknown ring falls back to the generic preview.
 
 ---
 
@@ -199,6 +202,7 @@ Needs a Netlify team on a **credit-based** plan (the credit-based Free plan work
 ```
 netlify/server/index.ts     Netlify Server entry: handler, lifecycle hooks, config
 netlify/database/           migrations
+netlify/edge-functions/     ring-preview (chat link previews)
 netlify/functions/          bell-keeper (long rings) and keep-warm schedules
 server/                     hub (process), ring (game + market authority), store, vault, AI
 shared/                     LMSR, seal, protocol, moderation, content, config
