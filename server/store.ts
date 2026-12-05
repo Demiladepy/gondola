@@ -1,5 +1,5 @@
 import pg from 'pg';
-import { getConnectionString } from '@netlify/database';
+import { SCHEMA_SQL } from './schema';
 import type { Phase, TapeEntry } from '../shared/protocol';
 import type { SealedCard } from '../shared/seal';
 import type { ScoreRow } from '../shared/resolution';
@@ -157,8 +157,9 @@ export class PgStore implements Store {
     return this.ok;
   }
   async init() {
+    await this.pool.query(SCHEMA_SQL);
     const { rows } = await this.pool.query(`SELECT to_regclass('public.rings') AS t`);
-    if (!rows[0]?.t) throw new Error('Database tables missing: apply netlify/database/migrations');
+    if (!rows[0]?.t) throw new Error('Database tables missing after applying the schema');
     this.ok = true;
   }
 
@@ -323,14 +324,10 @@ export class PgStore implements Store {
 }
 
 export async function createStore(): Promise<Store> {
-  let cs: string | null = null;
-  try {
-    cs = getConnectionString();
-  } catch {
-    cs = process.env.DATABASE_URL ?? null;
-  }
+  // Netlify Database injects NETLIFY_DB_URL; any other Postgres can be wired in with DATABASE_URL.
+  const cs = process.env.NETLIFY_DB_URL || process.env.DATABASE_URL || null;
   if (!cs) {
-    log('No Netlify Database connection found: using in-memory store (rings will not survive a restart).');
+    log('No database URL (NETLIFY_DB_URL or DATABASE_URL): using in-memory store (rings will not survive a restart).');
     const m = new MemoryStore();
     await m.init();
     return m;
@@ -338,7 +335,7 @@ export async function createStore(): Promise<Store> {
   const s = new PgStore(cs);
   try {
     await s.init();
-    log('Netlify Database connected');
+    log(process.env.NETLIFY_DB_URL ? 'Netlify Database connected' : 'Postgres connected (DATABASE_URL)');
     return s;
   } catch (e) {
     log('Database unavailable, falling back to memory:', (e as Error).message);

@@ -17,7 +17,6 @@
     "load": "tsx scripts/load.ts"
   },
   "dependencies": {
-    "@netlify/database": "^2.0.4",
     "@netlify/server": "^0.1.6",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",
