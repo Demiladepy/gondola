@@ -12,7 +12,10 @@ export const CONFIG = {
   totalCards: 12,
   minDecoys: 4,
   marketSeconds: 300,
-  marketChoices: [180, 300, 600],
+  /** 3, 5 and 10 minutes for a party in one room; 1 hour and 1 day for friends in different places and time zones. */
+  marketChoices: [180, 300, 600, 3600, 86400],
+  /** Markets longer than this are "long rings": no bots, and a scheduled function makes sure the bell rings on time. */
+  longRingSeconds: 600,
   bellHushMs: 3000,
   tradeMin: 1,
   tradePresets: [5, 10, 20],
@@ -34,6 +37,13 @@ export const CONFIG = {
   wsSoftLimit: 200,
   persistEveryMs: 1000,
   historyPoints: 240,
+  /** Live reactions: a fixed set, so nothing typed ever floats across the screen. */
+  reactions: ['🎉', '🔥', '😂', '😮', '💛', '👀'],
+  reactionsPerWindow: 5,
+  reactionWindowMs: 3000,
+  /** The card the ring signs for the recipient. */
+  noteMax: 140,
+
 } as const;
 
 export const OCCASIONS = [

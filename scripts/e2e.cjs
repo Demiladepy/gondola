@@ -121,14 +121,57 @@ async function liveRing(browser) {
   await shot(guest, 'live-05-guest-market');
   check('live: guest market shows only real ideas', (await guest.locator('.idea').count()) === 3);
 
+  // Party screen: a spectator with nobody's tokens.
+  const tv = await page(browser, { viewport: { width: 1920, height: 1080 } });
+  await tv.goto(ringUrl + '/tv', { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await tv.waitForSelector('.tv-board li', { timeout: 20000 });
+  check('tv: party screen shows the live board', (await tv.locator('.tv-board li').count()) === 3);
+  check('tv: party screen shows a join QR code', (await tv.locator('.tv-qr svg').count()) > 0);
+
+  // A trade, so the winning idea can have backers.
+  await guest.locator('.idea .buy').first().click();
+  await guest.click('[data-testid=confirm-buy]');
+  await guest.waitForTimeout(800);
+
+  // Sign the card: the recipient sees the count, never the words, until the reveal.
+  const line = 'Happy birthday, Nathan. Saturday plans are on us.';
+  await guest.locator('[data-testid=note]').fill(line);
+  await guest.click('[data-testid=sign]');
+  await rc.waitForSelector('[data-testid=card-count]', { timeout: 10000 });
+  check('card: recipient sees the signature count', /1\s*friend has signed/.test(await rc.locator('[data-testid=card-count]').innerText()));
+  check('card: recipient cannot read it before the reveal', !(await rc.content()).includes('Saturday plans are on us'));
+
+  // Live reactions over the same WebSocket: a guest's reaction reaches the recipient and the party screen.
+  await guest.locator('.react-btn').first().click();
+  const seen = await Promise.all([rc, tv].map((p) => p.waitForSelector('.react-float', { timeout: 5000 }).then(() => true).catch(() => false)));
+  check('reactions: reach the recipient and the party screen', seen.every(Boolean));
+  await rc.waitForTimeout(4500);
+  await rc.locator('.react-btn').nth(4).click();
+  check('reactions: the recipient can cheer back, marked as them', await guest.waitForSelector('.react-float.from-recipient', { timeout: 5000 }).then(() => true).catch(() => false));
+  await shot(tv, 'live-05b-party-screen');
+
   await host.click('[data-testid=ring-bell]');
   await guest.waitForSelector('.gift-found', { timeout: 25000 });
   await rc.waitForSelector('text=found your gift', { timeout: 25000 });
+  await tv.waitForSelector('.gift-found', { timeout: 25000 });
   await guest.waitForTimeout(3000);
+  await guest.click('.reveal .skip').catch(() => {});
+  await guest.waitForSelector('.plan', { timeout: 15000 });
+  check('plan: gift plan shown after the reveal', (await guest.locator('.plan-get').count()) === 1);
+  check('card: everyone reads the signed card after the reveal', (await guest.locator('.open-card').innerText()).includes(line));
+  await rc.waitForSelector('.open-card', { timeout: 10000 });
+  check('card: the recipient reads it on the surprise screen', (await rc.locator('.open-card').innerText()).includes(line));
   await shot(guest, 'live-06-guest-reveal', true);
-  await shot(rc, 'live-07-recipient-surprise');
-  check('live: recipient never sees the gift', (await rc.locator('.gift-found').count()) === 0);
-  for (const [n, p] of [['host', host], ['recipient', rc], ['guest', guest]]) check(`live: no console errors (${n})`, p.errors.length === 0, p.errors.join(' | '));
+  await shot(rc, 'live-07-recipient-surprise', true);
+  check('live: recipient never sees the gift', (await rc.locator('.gift-found').count()) === 0 && (await rc.locator('.plan').count()) === 0);
+  await guest.click('[data-testid=replay-open]');
+  await guest.waitForSelector('.modal.replay');
+  await guest.waitForSelector('.lead-log li:has-text("The bell")', { timeout: 15000 });
+  check('replay: plays the saved history through to the bell', true);
+  await shot(guest, 'live-08-replay');
+  await tv.waitForTimeout(8000);
+  await shot(tv, 'live-09-party-reveal');
+  for (const [n, p] of [['host', host], ['recipient', rc], ['guest', guest], ['party screen', tv]]) check(`live: no console errors (${n})`, p.errors.length === 0, p.errors.join(' | '));
 }
 
 async function throttled(browser) {

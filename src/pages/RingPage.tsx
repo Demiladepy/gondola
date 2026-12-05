@@ -13,6 +13,7 @@ import { IdeasPhase, Normalising, WaitingForSeal, TasteCheck, RecipientWaiting }
 import Reveal, { BellOverlay } from './Reveal';
 import { bell, unlockAudio } from '../lib/sound';
 import Sky from '../components/Sky';
+import { ReactionBar, ReactionLayer } from '../components/Social';
 
 const SUGGESTED = ['Ace', 'Rookie', 'Skipper', 'Wildcard', 'Coach', 'Ringleader', 'Underdog', 'Hotshot'];
 
@@ -96,7 +97,7 @@ export default function RingPage({ ringId }: { ringId: string }) {
     body = snap.phase === 'sealing' ? <TasteCheck snap={snap} api={ring} /> : <RecipientWaiting snap={snap} />;
   } else if (snap.phase === 'ideas') body = <IdeasPhase snap={snap} api={ring} />;
   else if (snap.phase === 'normalising') body = <Normalising snap={snap} />;
-  else if (snap.phase === 'sealing') body = snap.you.isRecipient ? <TasteCheck snap={snap} api={ring} /> : <WaitingForSeal snap={snap} />;
+  else if (snap.phase === 'sealing') body = snap.you.isRecipient ? <TasteCheck snap={snap} api={ring} /> : <WaitingForSeal snap={snap} api={ring} />;
   else if (snap.phase === 'revealed' && snap.reveal) body = <Reveal snap={snap} serverNow={ring.serverNow} />;
   else body = <Market snap={snap} api={ring} />;
 
@@ -121,6 +122,11 @@ export default function RingPage({ ringId }: { ringId: string }) {
             <button className="btn btn-sm btn-hot bell-btn" onClick={() => { unlockAudio(); bell(0.4); ring.send({ t: 'bell' }); }} data-testid="ring-bell">
               🔔 Ring the bell
             </button>
+          )}
+          {!isLiveRecipient && (
+            <a className="btn btn-sm btn-ghost tv-link" href={`/r/${snap.id}/tv`} target="_blank" rel="noopener" title="Open a big-screen view for a TV or projector">
+              Party screen
+            </a>
           )}
           <button className={`btn btn-sm ${curtainOpen ? 'on' : ''}`} aria-pressed={curtainOpen} onClick={() => setCurtainOpen((x) => !x)} data-testid="curtain">
             Behind the curtain
@@ -166,6 +172,8 @@ export default function RingPage({ ringId }: { ringId: string }) {
           </div>
         </Modal>
       )}
+      <ReactionLayer reactions={ring.reactions} />
+      {!needsJoin && <ReactionBar api={ring} />}
       <Toasts toasts={ring.toasts} />
     </div>
   );

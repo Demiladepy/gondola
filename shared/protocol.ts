@@ -63,6 +63,18 @@ export interface RevealData {
   pricesAtBell: number[];
   top: ScoreRow[];
   totalPlayers: number;
+  /** Second real idea in the recipient's ranking: the plan B. */
+  runnerUpId: string | null;
+  /** Who held the winning idea at the bell, biggest stake first. */
+  backers: { handle: string; isBot: boolean; shares: number }[];
+  /** First and last trade times, for the replay. */
+  openedAt: number | null;
+}
+
+export interface CardNote {
+  handle: string;
+  text: string;
+  at: number;
 }
 
 export interface CurtainStats {
@@ -116,10 +128,16 @@ export interface RingSnapshot {
   ideaCount: number; // real ideas submitted so far (ideas phase)
   tasteCards: TasteCard[] | null; // only for the recipient while sealing
   createdAt: number;
+  /** The signed card. Players see every signature; a live recipient sees only the count until the reveal. */
+  notes: CardNote[];
+  noteCount: number;
+  yourNote: string | null;
+  /** Long rings: no bots, bell on a schedule. */
+  isLong: boolean;
 }
 
 export type ClientMsg =
-  | { t: 'hello'; ringId: string; playerToken?: string; hostToken?: string; recipientToken?: string; lastSeq?: number }
+  | { t: 'hello'; ringId: string; playerToken?: string; hostToken?: string; recipientToken?: string; lastSeq?: number; spectate?: boolean }
   | { t: 'join'; handle: string }
   | { t: 'trade'; clientTradeId: string; ideaId: string; spend: number }
   | { t: 'idea'; text: string }
@@ -129,7 +147,9 @@ export type ClientMsg =
   | { t: 'seal'; ranking: string[] }
   | { t: 'bell' }
   | { t: 'curtain'; on: boolean }
-  | { t: 'ping'; at: number };
+  | { t: 'ping'; at: number }
+  | { t: 'react'; emoji: string }
+  | { t: 'note'; text: string };
 
 export type ServerMsg =
   | { t: 'snapshot'; ring: RingSnapshot }
@@ -141,6 +161,8 @@ export type ServerMsg =
   | { t: 'curtain'; stats: CurtainStats }
   | { t: 'error'; code: string; message: string }
   | { t: 'notice'; message: string }
-  | { t: 'pong'; at: number; serverNow: number };
+  | { t: 'pong'; at: number; serverNow: number }
+  | { t: 'react'; emoji: string; from: string; recipient?: boolean }
+  | { t: 'notes'; notes: CardNote[]; noteCount: number; yourNote: string | null };
 
 export const LETTERS = 'ABCDEFGH';

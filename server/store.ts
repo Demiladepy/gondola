@@ -65,6 +65,15 @@ export interface RingRecord {
   tapeTail: TapeEntry[];
   tradeIds: string[];
   result: { winningIdeaId: string | null; scoreboard: ScoreRow[] } | null;
+  /** The card the ring signs for the recipient. One note per player; signing again replaces it. */
+  notes: NoteRecord[];
+}
+
+export interface NoteRecord {
+  playerId: string;
+  handle: string;
+  text: string;
+  at: number;
 }
 
 export interface Store {
@@ -170,14 +179,15 @@ export class PgStore implements Store {
       await c.query(
         `INSERT INTO rings (id, host_token_hash, recipient_token_hash, recipient_name, occasion, budget_band, phase, b,
            market_seconds, market_ends_at, closed_at, revealed_at, created_at, is_sample, persona_key, bots_enabled,
-           ai_calls, last_seq, history, delete_after)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
+           ai_calls, last_seq, history, delete_after, notes)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
          ON CONFLICT (id) DO UPDATE SET phase=$7, market_seconds=$9, market_ends_at=$10, closed_at=$11,
-           revealed_at=$12, bots_enabled=$16, ai_calls=$17, last_seq=$18, history=$19, delete_after=$20`,
+           revealed_at=$12, bots_enabled=$16, ai_calls=$17, last_seq=$18, history=$19, delete_after=$20, notes=$21`,
         [
           rec.id, rec.hostTokenHash, rec.recipientTokenHash, rec.recipient, rec.occasion, rec.budget, rec.phase, rec.b,
           rec.marketSeconds, ts(rec.marketEndsAt), ts(rec.closedAt), ts(rec.revealedAt), ts(rec.createdAt), rec.isSample,
           rec.personaKey, rec.botsEnabled, rec.aiCalls, rec.lastSeq, JSON.stringify(rec.history), ts(rec.deleteAfter),
+          JSON.stringify(rec.notes ?? []),
         ],
       );
       const ids = rec.ideas.map((i) => i.id);
@@ -285,6 +295,7 @@ export class PgStore implements Store {
       result: result.rows[0]
         ? { winningIdeaId: result.rows[0].winning_idea_id, scoreboard: result.rows[0].scoreboard }
         : null,
+      notes: row.notes ?? [],
     };
   }
 

@@ -4,8 +4,32 @@ export const pts = (x: number) => (Math.abs(x - Math.round(x)) < 0.05 ? String(M
 export const short = (hex: string, n = 8) => `${hex.slice(0, n)}…${hex.slice(-n)}`;
 export const clock = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const h = Math.floor(s / 3600);
+  const mm = String(Math.floor((s % 3600) / 60));
+  const ss = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${mm.padStart(2, '0')}:${ss}` : `${mm}:${ss}`;
 };
+
+/** Market length as a person says it: 3 min, 1 hour, 1 day. */
+export const span = (sec: number) => (sec >= 86400 ? `${sec / 86400} day` : sec >= 3600 ? `${sec / 3600} hour` : `${sec / 60} min`);
+
+/** "Sat 9:41 PM", in the viewer's own time zone. */
+export const bellTime = (t: number) =>
+  new Date(t).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+
+/** A one-event calendar file for a long ring's bell, built in the browser. */
+export function bellIcs(ringId: string, recipient: string, endsAt: number, url: string) {
+  const f = (t: number) => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const esc = (x: string) => x.replace(/[\\;,]/g, (c) => '\\' + c);
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gondola//Ring bell//EN', 'BEGIN:VEVENT',
+    `UID:${ringId}-bell@gondola`, `DTSTAMP:${f(Date.now())}`, `DTSTART:${f(endsAt)}`, `DTEND:${f(endsAt + 15 * 60_000)}`,
+    `SUMMARY:${esc(`The bell rings for ${recipient}'s ring`)}`,
+    `DESCRIPTION:${esc(`Last trades before the envelope opens. ${url}`)}`, `URL:${url}`,
+    'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', `DESCRIPTION:${esc('Ten minutes to the bell')}`, 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR', '',
+  ].join('\r\n');
+}
 export const ago = (t: number, now = Date.now()) => {
   const s = Math.max(0, Math.round((now - t) / 1000));
   if (s < 5) return 'just now';

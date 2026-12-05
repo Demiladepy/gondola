@@ -109,6 +109,7 @@ const RULES =
 
 const MOD_KIND = {
   idea: { what: 'a gift idea typed by a player (a few words, e.g. "a pottery class on a Saturday")', no: 'Let’s keep ideas kind. Try different words.' },
+  note: { what: 'a short message a friend is writing on a group card for someone they care about', no: 'Let’s keep the card kind. Try different words.' },
   names: { what: 'a first name and a player nickname, separated by a space', no: 'Let’s keep names kind. Try different ones.' },
 } as const;
 

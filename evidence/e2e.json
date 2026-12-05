@@ -1,6 +1,6 @@
 {
-  "base": "http://localhost:8888",
-  "ranAt": "2026-12-04T13:23:55.167Z",
+  "base": "http://localhost:8898",
+  "ranAt": "2026-12-05T10:53:42.357Z",
   "checks": [
     {
       "name": "desktop: persona clues shown",
@@ -88,7 +88,47 @@
       "ok": true
     },
     {
+      "name": "tv: party screen shows the live board",
+      "ok": true
+    },
+    {
+      "name": "tv: party screen shows a join QR code",
+      "ok": true
+    },
+    {
+      "name": "card: recipient sees the signature count",
+      "ok": true
+    },
+    {
+      "name": "card: recipient cannot read it before the reveal",
+      "ok": true
+    },
+    {
+      "name": "reactions: reach the recipient and the party screen",
+      "ok": true
+    },
+    {
+      "name": "reactions: the recipient can cheer back, marked as them",
+      "ok": true
+    },
+    {
+      "name": "plan: gift plan shown after the reveal",
+      "ok": true
+    },
+    {
+      "name": "card: everyone reads the signed card after the reveal",
+      "ok": true
+    },
+    {
+      "name": "card: the recipient reads it on the surprise screen",
+      "ok": true
+    },
+    {
       "name": "live: recipient never sees the gift",
+      "ok": true
+    },
+    {
+      "name": "replay: plays the saved history through to the bell",
       "ok": true
     },
     {
@@ -107,17 +147,22 @@
       "detail": ""
     },
     {
+      "name": "live: no console errors (party screen)",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "throttled: no console errors",
       "ok": true,
       "detail": ""
     }
   ],
   "timings": {
-    "desktop_sample_click_to_market_ms": 943,
-    "phone_sample_click_to_market_ms": 828,
-    "throttled_landing_cta_visible_ms": 3546,
-    "throttled_first_contentful_paint_ms": 1276,
-    "throttled_sample_click_to_market_ms": 2830,
-    "throttled_trade_tap_to_points_update_ms": 2193
+    "desktop_sample_click_to_market_ms": 1058,
+    "phone_sample_click_to_market_ms": 790,
+    "throttled_landing_cta_visible_ms": 3496,
+    "throttled_first_contentful_paint_ms": 1552,
+    "throttled_sample_click_to_market_ms": 2625,
+    "throttled_trade_tap_to_points_update_ms": 1850
   }
 }

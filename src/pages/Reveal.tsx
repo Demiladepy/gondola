@@ -7,6 +7,8 @@ import { ideaColor, pct, pts, short } from '../lib/format';
 import { Copy, Modal } from '../components/bits';
 import { Link } from '../lib/router';
 import { startSample } from '../lib/api';
+import { GiftPlan, Replay } from './After';
+import { OpenCard } from '../components/Social';
 
 /** The bell: the market freezes, a three-second hush. */
 export function BellOverlay({ snap }: { snap: RingSnapshot }) {
@@ -109,7 +111,8 @@ function shareCard(snap: RingSnapshot, verified: boolean): Promise<Blob | null> 
 }
 
 /** The envelope opens, cards fall into the recipient's order, the fingerprint is checked, the gift is found. */
-export default function Reveal({ snap, serverNow }: { snap: RingSnapshot; serverNow: () => number }) {
+export default function Reveal({ snap, serverNow, tv = false }: { snap: RingSnapshot; serverNow: () => number; tv?: boolean }) {
+  const [replay, setReplay] = useState(false);
   const r = snap.reveal!;
   const fresh = useMemo(() => !snap.closedAt || serverNow() - snap.closedAt < 25_000, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [stage, setStage] = useState(fresh ? 0 : 5);
@@ -194,8 +197,11 @@ export default function Reveal({ snap, serverNow }: { snap: RingSnapshot; server
             </p>
           )}
           <p className="muted">Everyone helped choose the gift. Only the top three are public.</p>
-          <div className="row center wrap">
+          {!tv && <GiftPlan snap={snap} />}
+          <OpenCard snap={snap} />
+          {!tv && <div className="row center wrap">
             <button className="btn" onClick={() => setShowVerify(true)} data-testid="verify-open">Verify it yourself</button>
+            <button className="btn" onClick={() => setReplay(true)} data-testid="replay-open">Replay the market</button>
             <button
               className="btn"
               onClick={async () => {
@@ -222,11 +228,12 @@ export default function Reveal({ snap, serverNow }: { snap: RingSnapshot; server
             ) : (
               <Link to="/new" className="btn btn-hero">Start another ring</Link>
             )}
-          </div>
+          </div>}
           <p className="small muted">The share card shows the ring and the fingerprint, never the gift, so it stays a surprise.</p>
         </section>
       )}
       {showVerify && <VerifyPanel snap={snap} ringId={snap.id} onClose={() => setShowVerify(false)} />}
+      {replay && <Replay snap={snap} onClose={() => setReplay(false)} />}
     </div>
   );
 }

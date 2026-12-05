@@ -4,8 +4,9 @@ import { commit, randomSaltHex, verify, type SealedCard } from '../shared/seal';
 import { winningIdeaId, scoreboard, round2, type ScoreRow } from '../shared/resolution';
 import { templateLine } from '../shared/commentary';
 import { PERSONAS, CURATED_IDEAS, CURATED_DECOYS, BOT_STYLES, type Persona, type CardSeed, type BotStyle } from '../shared/content';
-import { cleanHandle, cleanIdea } from '../shared/moderation';
-import { LETTERS, type ClientMsg, type Phase, type PublicIdea, type RevealData, type RingSnapshot, type ServerMsg, type TapeEntry, type YouState } from '../shared/protocol';
+import { cleanHandle, cleanIdea, cleanNote } from '../shared/moderation';
+import { pushHistory } from '../shared/history';
+import { LETTERS, type CardNote, type ClientMsg, type Phase, type PublicIdea, type RevealData, type RingSnapshot, type ServerMsg, type TapeEntry, type YouState } from '../shared/protocol';
 import type { IdeaRecord, PlayerRecord, RingRecord, SealRecord, Store } from './store';
 import * as ai from './ai';
 import { hashToken, log, now, rand, shortId, shuffle, token } from './util';
@@ -17,6 +18,8 @@ export interface Conn {
   playerId: string | null;
   isHost: boolean;
   isRecipient: boolean;
+  /** A party screen: watches the ring without anyone's tokens. */
+  spectator?: boolean;
   curtain: boolean;
   send(msg: ServerMsg): void;
   close(code?: number, reason?: string): void;
@@ -53,12 +56,14 @@ export class Ring {
   lastActivity = now();
   suggestCalls = 0;
   private busy = false; // normalising / sealing / revealing
+  private reactTimes = new Map<string, number[]>();
 
   constructor(rec: RingRecord, private svc: RingServices) {
     this.rec = rec;
     this.tape = rec.tapeTail.slice();
     for (const id of rec.tradeIds) this.tradeIds.set(id, { ok: true });
     this.aiBudget.aiCalls = rec.aiCalls;
+    rec.notes ??= [];
   }
 
   get id() {
@@ -117,6 +122,7 @@ export class Ring {
       tapeTail: [],
       tradeIds: [],
       result: null,
+      notes: [],
     };
     return { ring: new Ring(rec, svc), hostToken, recipientToken };
   }
@@ -189,12 +195,15 @@ export class Ring {
     this.pushTape([e]);
   }
 
+  get isLong() {
+    return this.rec.marketSeconds > CONFIG.longRingSeconds;
+  }
+
   private sampleHistory(force = false) {
     const t = now();
     if (!force && t - this.lastHistoryAt < 700) return;
     this.lastHistoryAt = t;
-    this.rec.history.push({ t, p: this.prices.map((x) => Math.round(x * 10000) / 10000) });
-    if (this.rec.history.length > CONFIG.historyPoints) this.rec.history.splice(0, this.rec.history.length - CONFIG.historyPoints);
+    pushHistory(this.rec.history, { t, p: this.prices.map((x) => Math.round(x * 10000) / 10000) }, CONFIG.historyPoints);
   }
 
   /* ---------------- snapshots ---------------- */
@@ -229,6 +238,30 @@ export class Ring {
       pricesAtBell,
       top: this.rec.result.scoreboard.filter((r) => r.rank <= 3).slice(0, 5),
       totalPlayers: this.rec.result.scoreboard.length,
+      runnerUpId: s.ranking.filter((c) => c.real)[1]?.id ?? null,
+      backers: this.backersOf(this.rec.result.winningIdeaId),
+      openedAt: s.sealedAt,
+    };
+  }
+
+  /** Who held the winning idea at the bell, biggest stake first. Shares only, never points left. */
+  private backersOf(ideaId: string | null) {
+    if (!ideaId) return [];
+    return this.rec.players
+      .filter((p) => (p.holdings[ideaId] ?? 0) > 0.005)
+      .map((p) => ({ handle: p.handle, isBot: p.isBot, shares: round2(p.holdings[ideaId]) }))
+      .sort((a, b) => b.shares - a.shares)
+      .slice(0, 8);
+  }
+
+  /** The card: a live recipient sees only how many friends signed, until the reveal opens it. */
+  notesView(c: Conn): { notes: CardNote[]; noteCount: number; yourNote: string | null } {
+    const sealedFromRecipient = c.isRecipient && !this.rec.isSample && this.rec.phase !== 'revealed';
+    const mine = c.playerId ? this.rec.notes.find((n) => n.playerId === c.playerId) : undefined;
+    return {
+      notes: sealedFromRecipient ? [] : this.rec.notes.map((n) => ({ handle: n.handle, text: n.text, at: n.at })),
+      noteCount: this.rec.notes.length,
+      yourNote: mine?.text ?? null,
     };
   }
 
@@ -279,13 +312,17 @@ export class Ring {
       ideaCount: this.realIdeas.length,
       tasteCards,
       createdAt: this.rec.createdAt,
+      ...this.notesView(c),
+      isLong: this.isLong,
     };
   }
 
   /* ---------------- connections ---------------- */
 
-  attach(c: Conn, auth: { playerToken?: string; hostToken?: string; recipientToken?: string; lastSeq?: number }) {
+  attach(c: Conn, auth: { playerToken?: string; hostToken?: string; recipientToken?: string; lastSeq?: number; spectate?: boolean }) {
     c.ringId = this.id;
+    c.spectator = !!auth.spectate;
+    if (c.spectator) auth = { lastSeq: auth.lastSeq }; // a party screen is nobody: no player, no host, never the recipient
     c.isHost = !!auth.hostToken && hashToken(auth.hostToken) === this.rec.hostTokenHash;
     c.isRecipient = !!auth.recipientToken && hashToken(auth.recipientToken) === this.rec.recipientTokenHash;
     if (auth.playerToken) {
@@ -339,7 +376,50 @@ export class Ring {
       case 'bell':
         if (!c.isHost) return c.send({ t: 'error', code: 'not_host', message: 'Only the host can ring the bell early.' });
         return this.bell('host');
+      case 'react':
+        return this.reaction(c, m.emoji);
+      case 'note':
+        return this.sign(c, m.text);
     }
+  }
+
+  /* ---------------- reactions + the card ---------------- */
+
+  /** Live reactions: a fixed set of emoji, rate-limited, never stored. Everyone sees them, the recipient too. */
+  reaction(c: Conn, emoji: string) {
+    if (!(CONFIG.reactions as readonly string[]).includes(emoji)) return;
+    const t = now();
+    const times = (this.reactTimes.get(c.id) ?? []).filter((x) => t - x < CONFIG.reactionWindowMs);
+    if (times.length >= CONFIG.reactionsPerWindow) return;
+    times.push(t);
+    this.reactTimes.set(c.id, times);
+    if (this.reactTimes.size > 500) this.reactTimes.delete(this.reactTimes.keys().next().value!);
+    const p = this.player(c.playerId);
+    const from = c.isRecipient && !this.rec.isSample ? this.rec.recipient : p?.handle ?? (c.spectator ? 'The party screen' : 'Someone watching');
+    this.broadcast({ t: 'react', emoji, from, recipient: c.isRecipient && !this.rec.isSample ? true : undefined });
+  }
+
+  /** Sign the card. One note per player, replaced if signed again, open until the envelope opens. */
+  async sign(c: Conn, raw: string) {
+    const p = this.player(c.playerId);
+    if (!p || p.isBot) return c.send({ t: 'error', code: 'join', message: 'Join the ring to sign the card.' });
+    if (this.rec.phase === 'revealed') return c.send({ t: 'error', code: 'phase', message: 'The card was delivered with the reveal.' });
+    if (typeof raw !== 'string') return;
+    const text = cleanNote(raw, CONFIG.noteMax);
+    if (!text) return c.send({ t: 'error', code: 'note', message: `A line or two: up to ${CONFIG.noteMax} characters.` });
+    const mod = await ai.moderate(text, 'note', this.aiBudget);
+    if (!mod.ok) return c.send({ t: 'error', code: 'note', message: mod.reason ?? 'Try different words.' });
+    if ((this.rec.phase as string) === 'revealed') return; // the envelope may have opened while the AI was reading
+    const existing = this.rec.notes.find((n) => n.playerId === p.id);
+    if (existing) {
+      existing.text = text;
+      existing.at = now();
+    } else {
+      this.rec.notes.push({ playerId: p.id, handle: p.handle, text, at: now() });
+    }
+    this.svc.onDirty(this);
+    for (const x of this.conns) x.send({ t: 'notes', ...this.notesView(x) });
+    c.send({ t: 'notice', message: existing ? 'Card updated.' : `Signed. ${this.rec.recipient} reads it after the reveal.` });
   }
 
   async join(c: Conn, raw: string) {
@@ -466,7 +546,8 @@ export class Ring {
       return c.send({ t: 'error', code: 'few', message: `Add at least ${CONFIG.minRealIdeas} ideas first.` });
     }
     if (marketSeconds && (CONFIG.marketChoices as readonly number[]).includes(marketSeconds)) this.rec.marketSeconds = marketSeconds;
-    this.rec.botsEnabled = !!bots;
+    // Long rings run while friends are offline: bots would be trading against an empty room, so they sit out.
+    this.rec.botsEnabled = !!bots && !this.isLong;
     this.recordPhase('normalising');
     await this.normalise();
   }

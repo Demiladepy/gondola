@@ -3,5 +3,6 @@ import App from './App';
 import './styles/global.css';
 import './styles/landing.css';
 import './styles/ring.css';
+import './styles/social.css';
 
 createRoot(document.getElementById('root')!).render(<App />);

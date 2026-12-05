@@ -3,15 +3,17 @@ import type { RingSnapshot, PublicIdea, TapeEntry } from '../../shared/protocol'
 import { sharesForSpend, priceAfter } from '../../shared/lmsr';
 import { CONFIG } from '../../shared/config';
 import type { RingApi } from '../lib/useRing';
-import { ideaColor, pct, pct1, pts, short } from '../lib/format';
+import { bellIcs, bellTime, ideaColor, pct, pct1, pts, short } from '../lib/format';
+import { SignCard } from '../components/Social';
 import { Countdown, Modal } from '../components/bits';
 import { unlockAudio } from '../lib/sound';
 
-export function Chart({ snap }: { snap: RingSnapshot }) {
-  const W = 600, H = 220;
+/** Probability lines. `span` pins the time axis (the replay draws into a fixed frame); `tall` is the party screen. */
+export function Chart({ snap, span, tall = false }: { snap: RingSnapshot; span?: [number, number]; tall?: boolean }) {
+  const W = 600, H = tall ? 300 : 220;
   const hist = snap.history.length ? snap.history : [{ t: Date.now(), p: snap.prices }];
-  const t0 = hist[0].t;
-  const t1 = Math.max(hist[hist.length - 1].t, t0 + 1000);
+  const t0 = span ? span[0] : hist[0].t;
+  const t1 = span ? Math.max(span[1], t0 + 1000) : Math.max(hist[hist.length - 1].t, t0 + 1000);
   const x = (t: number) => ((t - t0) / (t1 - t0)) * (W - 40);
   const y = (p: number) => H - 8 - p * (H - 16);
   return (
@@ -124,7 +126,7 @@ function TradeSheet({ snap, idx, onClose, api }: { snap: RingSnapshot; idx: numb
   );
 }
 
-function Commentary({ tape }: { tape: TapeEntry[] }) {
+export function Commentary({ tape }: { tape: TapeEntry[] }) {
   const lines = tape.filter((e) => e.kind === 'comment').slice(-5).reverse();
   return (
     <section className="fm" aria-label="Commentary">
@@ -267,6 +269,23 @@ export default function Market({ snap, api }: { snap: RingSnapshot; api: RingApi
             <h3 className="kicker">Probability · live</h3>
             <Countdown endsAt={snap.phase === 'market' ? snap.marketEndsAt : null} serverNow={api.serverNow} />
           </div>
+          {snap.isLong && snap.marketEndsAt && snap.phase === 'market' && (
+            <div className="bell-at">
+              <span>🔔 Bell rings <b>{bellTime(snap.marketEndsAt)}</b></span>
+              <button
+                className="btn btn-sm btn-ghost"
+                onClick={() => {
+                  const ics = bellIcs(snap.id, snap.recipient, snap.marketEndsAt!, `${location.origin}/r/${snap.id}`);
+                  const a = document.createElement('a');
+                  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+                  a.download = `gondola-${snap.id}-bell.ics`;
+                  a.click();
+                }}
+              >
+                Add to calendar
+              </button>
+            </div>
+          )}
           <Chart snap={snap} />
           <div className="legend">
             {snap.ideas.map((i, k) => (
@@ -275,6 +294,7 @@ export default function Market({ snap, api }: { snap: RingSnapshot; api: RingApi
           </div>
         </section>
         <Commentary tape={snap.tape} />
+        {!snap.you.isRecipient && <SignCard snap={snap} api={api} />}
         <Tape snap={snap} />
         <Players snap={snap} />
       </aside>

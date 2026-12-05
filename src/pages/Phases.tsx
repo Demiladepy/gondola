@@ -9,6 +9,8 @@ import { Copy } from '../components/bits';
 import { EnvelopeArt } from '../components/Art';
 import { Players } from './Market';
 import { thud, unlockAudio } from '../lib/sound';
+import { span } from '../lib/format';
+import { OpenCard, SignCard } from '../components/Social';
 
 function QR({ url, size = 168 }: { url: string; size?: number }) {
   const [svg, setSvg] = useState('');
@@ -104,18 +106,22 @@ export function IdeasPhase({ snap, api }: { snap: RingSnapshot; api: RingApi }) 
         </div>
         <div className="ideas-side">
           <ShareBox snap={snap} />
+          <SignCard snap={snap} api={api} />
           {snap.you.isHost && (
             <section className="card host-panel">
               <div className="kicker">Host controls</div>
               <label className="lbl">Market length</label>
               <div className="presets">
                 {CONFIG.marketChoices.map((s) => (
-                  <button key={s} className={`chip ${secs === s ? 'on' : ''}`} onClick={() => setSecs(s)}>{s / 60} min</button>
+                  <button key={s} className={`chip ${secs === s ? 'on' : ''}`} onClick={() => setSecs(s)} data-testid={`len-${s}`}>{span(s)}</button>
                 ))}
               </div>
+              <p className="small muted">{secs > CONFIG.longRingSeconds
+                ? `Long ring: for friends in different places. Everyone trades when they can; the bell rings on schedule even if nobody has the page open.`
+                : 'Short ring: for a party in one room or on one call.'}</p>
               <label className="switch">
-                <input type="checkbox" checked={bots} onChange={(e) => setBots(e.target.checked)} />
-                <span>Add four labelled bot traders to keep the market lively</span>
+                <input type="checkbox" checked={bots && secs <= CONFIG.longRingSeconds} disabled={secs > CONFIG.longRingSeconds} onChange={(e) => setBots(e.target.checked)} />
+                <span>{secs > CONFIG.longRingSeconds ? 'Bots sit out long rings: they’d be trading in an empty room' : 'Add four labelled bot traders to keep the market lively'}</span>
               </label>
               <button
                 className="btn btn-hero wide"
@@ -146,7 +152,7 @@ export function Normalising({ snap }: { snap: RingSnapshot }) {
   );
 }
 
-export function WaitingForSeal({ snap }: { snap: RingSnapshot }) {
+export function WaitingForSeal({ snap, api }: { snap: RingSnapshot; api: RingApi }) {
   return (
     <div className="phase center-phase">
       <div className="env-wait"><EnvelopeArt size={260} /></div>
@@ -156,6 +162,7 @@ export function WaitingForSeal({ snap }: { snap: RingSnapshot }) {
       <div className="wait-grid">
         <RecipientLinkBox snap={snap} />
         <ShareBox snap={snap} compact />
+        <SignCard snap={snap} api={api} />
       </div>
       <Players snap={snap} />
     </div>
@@ -260,6 +267,12 @@ export function RecipientWaiting({ snap }: { snap: RingSnapshot }) {
             ? 'It’s a surprise, so this is all you get to see. It was chosen from what you told us you’d love.'
             : 'Your friends are trading on what you’ll love. There’s nothing to peek at, promise.'}
       </p>
+      {snap.noteCount > 0 && !after && (
+        <p className="card-count" data-testid="card-count">
+          <b className="display">{snap.noteCount}</b> {snap.noteCount === 1 ? 'friend has' : 'friends have'} signed your card. It opens with the reveal.
+        </p>
+      )}
+      {after && <OpenCard snap={snap} />}
       {snap.commitment && <p className="mono small muted fp">Your envelope’s fingerprint: {snap.commitment}</p>}
     </div>
   );

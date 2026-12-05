@@ -1,8 +1,8 @@
 /**
- * The schema from netlify/database/migrations/0001_init.sql, applied by the server itself at start.
- * Every statement is idempotent (IF NOT EXISTS), so it is safe on every boot. This lets Gondola use
- * Netlify Database when it is enabled (NETLIFY_DB_URL) or any Postgres (DATABASE_URL) when it is not.
- * tests/schema.test.ts fails if this copy drifts from the migration file.
+ * The schema from netlify/database/migrations (0001_init.sql, then 0002_card_notes.sql), applied by the
+ * server itself at start. Every statement is idempotent (IF NOT EXISTS), so it is safe on every boot. This
+ * lets Gondola use Netlify Database when it is enabled (NETLIFY_DB_URL) or any Postgres (DATABASE_URL) when
+ * it is not. tests/schema.test.ts fails if this copy drifts from the migration files.
  */
 export const SCHEMA_SQL = `-- Gondola schema. Rings are live markets; this is their durable copy.
 CREATE TABLE IF NOT EXISTS rings (
@@ -89,4 +89,6 @@ CREATE TABLE IF NOT EXISTS results (
   scoreboard jsonb,
   resolved_at timestamptz
 );
+-- The card the ring signs for the recipient: [{ playerId, handle, text, at }].
+ALTER TABLE rings ADD COLUMN IF NOT EXISTS notes jsonb NOT NULL DEFAULT '[]'::jsonb;
 `;

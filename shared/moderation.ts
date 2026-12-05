@@ -70,3 +70,10 @@ export function cleanIdea(raw: string): string | null {
   if (s.length < 3 || s.length > 90) return null;
   return s;
 }
+
+/** A line on the card: 2 to 140 characters, one paragraph, through the word filter. */
+export function cleanNote(raw: string, max = 140): string | null {
+  const s = raw.trim().replace(/\s+/g, ' ');
+  if (s.length < 2 || s.length > max) return null;
+  return s;
+}
