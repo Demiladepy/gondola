@@ -1,0 +1,173 @@
+{
+  "base": "https://gondola-ring.netlify.app",
+  "ranAt": "2026-12-05T20:42:14.625Z",
+  "checks": [
+    {
+      "name": "desktop: persona clues shown",
+      "ok": true
+    },
+    {
+      "name": "desktop: bots are labelled",
+      "ok": true
+    },
+    {
+      "name": "desktop: trade spent points",
+      "ok": true,
+      "detail": "100 → 90"
+    },
+    {
+      "name": "desktop: curtain shows LMSR table",
+      "ok": true
+    },
+    {
+      "name": "desktop: browser verified the seal",
+      "ok": true
+    },
+    {
+      "name": "desktop: private rank shown",
+      "ok": true
+    },
+    {
+      "name": "desktop: verify panel matches",
+      "ok": true
+    },
+    {
+      "name": "desktop: no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone: persona clues shown",
+      "ok": true
+    },
+    {
+      "name": "phone: bots are labelled",
+      "ok": true
+    },
+    {
+      "name": "phone: trade spent points",
+      "ok": true,
+      "detail": "100 → 90"
+    },
+    {
+      "name": "phone: curtain shows LMSR table",
+      "ok": true
+    },
+    {
+      "name": "phone: browser verified the seal",
+      "ok": true
+    },
+    {
+      "name": "phone: private rank shown",
+      "ok": true
+    },
+    {
+      "name": "phone: verify panel matches",
+      "ok": true
+    },
+    {
+      "name": "phone: no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "host link: another device hosts as the same player, keys stripped from the address bar",
+      "ok": true
+    },
+    {
+      "name": "live: the gift link and the recipient’s screen never name the ring",
+      "ok": true,
+      "detail": "tangy-parsnip-carousel"
+    },
+    {
+      "name": "live: recipient ranks 12 cards (real + decoys)",
+      "ok": true,
+      "detail": "12 cards"
+    },
+    {
+      "name": "live: recipient sees no market",
+      "ok": true
+    },
+    {
+      "name": "live: guest market shows only real ideas",
+      "ok": true
+    },
+    {
+      "name": "tv: party screen shows the live board",
+      "ok": true
+    },
+    {
+      "name": "tv: party screen shows a join QR code",
+      "ok": true
+    },
+    {
+      "name": "card: recipient sees the signature count",
+      "ok": true
+    },
+    {
+      "name": "card: recipient cannot read it before the reveal",
+      "ok": true
+    },
+    {
+      "name": "reactions: reach the recipient and the party screen",
+      "ok": true
+    },
+    {
+      "name": "reactions: the recipient can cheer back, marked as them",
+      "ok": true
+    },
+    {
+      "name": "plan: gift plan shown after the reveal",
+      "ok": true
+    },
+    {
+      "name": "card: everyone reads the signed card after the reveal",
+      "ok": true
+    },
+    {
+      "name": "card: the recipient reads it on the surprise screen",
+      "ok": true
+    },
+    {
+      "name": "live: recipient never sees the gift",
+      "ok": true
+    },
+    {
+      "name": "replay: plays the saved history through to the bell",
+      "ok": true
+    },
+    {
+      "name": "live: no console errors (host)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "live: no console errors (recipient)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "live: no console errors (guest)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "live: no console errors (party screen)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "throttled: no console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "timings": {
+    "desktop_sample_click_to_market_ms": 1441,
+    "phone_sample_click_to_market_ms": 1288,
+    "throttled_landing_cta_visible_ms": 2559,
+    "throttled_first_contentful_paint_ms": 1248,
+    "throttled_sample_click_to_market_ms": 3704,
+    "throttled_trade_tap_to_points_update_ms": 5061
+  }
+}

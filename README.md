@@ -74,15 +74,15 @@ Every number below comes from a run recorded in [`evidence/`](evidence). Nothing
 
 Netlify Server (region `cmh`) with Netlify Database and AI Gateway, run on 5 December 2026. The test client ran in a cloud sandbox whose traffic goes through an HTTPS proxy, so every time below includes that extra hop.
 
-**Browser** ([`evidence/live/e2e.json`](evidence/live/e2e.json), screenshots in [`evidence/live/screens`](evidence/live/screens)): 36 of 36 checks pass with no console errors. They cover the sample judge path on desktop and phone, and a four-browser live ring: host, recipient (phone), guest (phone) and a party screen, including reactions, the signed card, the gift plan and the replay. The run before this one passed every check up to the last step, then timed out after 30 seconds waiting for the throttled phone's points counter; it is not in the table.
+**Browser** ([`evidence/live/e2e.json`](evidence/live/e2e.json), screenshots in [`evidence/live/screens`](evidence/live/screens)): 37 of 37 checks pass with no console errors, in two runs back to back on the final code. They cover the sample judge path on desktop and phone, and a live ring in five browsers: host, recipient (phone, on a gift link), guest (phone), a party screen, and a phone that picks up hosting from the host link. The table is the second run. The first run ([`evidence/live/e2e-run1.json`](evidence/live/e2e-run1.json)) was within a few hundred ms of these, except the throttled trade, which took 5,061 ms. Earlier in the day, on the previous build, one run timed out waiting for that same counter. Through the sandbox's proxy, that step varies the most.
 
 | | |
 |---|---|
-| Sample button → market on screen | desktop 1,289 ms · phone 1,218 ms |
-| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,176 ms |
-| Throttled phone: landing → **Try a sample ring** button visible | 2,451 ms |
-| Throttled phone: sample button → market on screen | 2,872 ms |
-| Throttled phone: tap **Buy** → confirm → points updated | 1,286 ms |
+| Sample button → market on screen | desktop 1,800 ms · phone 1,267 ms |
+| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,476 ms |
+| Throttled phone: landing → **Try a sample ring** button visible | 2,742 ms |
+| Throttled phone: sample button → market on screen | 3,741 ms |
+| Throttled phone: tap **Buy** → confirm → points updated | 2,099 ms |
 
 **A 1-hour bell with nobody watching** ([`evidence/live/long-ring.json`](evidence/live/long-ring.json), [`scripts/long-ring.ts`](scripts/long-ring.ts)): a real 1-hour ring was opened, sealed, traded and signed, then every socket was closed at 11:00 UTC and nothing touched the site for the hour. The bell was due at 12:00:25.916 UTC. The server stamped `closedAt` at 12:00:25.917, 1 ms later, so the bell-keeper had woken it on schedule. The check at 12:12, 707 seconds after the bell, found the ring already revealed with its signature intact, and landed on a fresh server instance (0 seconds of uptime): the server had gone back to sleep after the bell. One run.
 

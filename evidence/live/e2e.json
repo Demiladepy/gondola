@@ -1,6 +1,6 @@
 {
   "base": "https://gondola-ring.netlify.app",
-  "ranAt": "2026-12-05T12:17:18.621Z",
+  "ranAt": "2026-12-05T20:44:53.054Z",
   "checks": [
     {
       "name": "desktop: persona clues shown",
@@ -71,8 +71,13 @@
       "detail": ""
     },
     {
-      "name": "live: recipient token stripped from URL",
+      "name": "host link: another device hosts as the same player, keys stripped from the address bar",
       "ok": true
+    },
+    {
+      "name": "live: the gift link and the recipient’s screen never name the ring",
+      "ok": true,
+      "detail": "quirky-mango-planetarium"
     },
     {
       "name": "live: recipient ranks 12 cards (real + decoys)",
@@ -158,11 +163,11 @@
     }
   ],
   "timings": {
-    "desktop_sample_click_to_market_ms": 1289,
-    "phone_sample_click_to_market_ms": 1218,
-    "throttled_landing_cta_visible_ms": 2451,
-    "throttled_first_contentful_paint_ms": 1176,
-    "throttled_sample_click_to_market_ms": 2872,
-    "throttled_trade_tap_to_points_update_ms": 1286
+    "desktop_sample_click_to_market_ms": 1800,
+    "phone_sample_click_to_market_ms": 1267,
+    "throttled_landing_cta_visible_ms": 2742,
+    "throttled_first_contentful_paint_ms": 1476,
+    "throttled_sample_click_to_market_ms": 3741,
+    "throttled_trade_tap_to_points_update_ms": 2099
   }
 }
