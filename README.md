@@ -50,7 +50,39 @@ Recipients are first names only. Ideas are short descriptions, never links. Ring
 
 ## Measured results
 
-Every number below comes from a run recorded in [`evidence/`](evidence). All of them are from **local runs** of the Netlify Server harness (`scripts/dev-server.ts`) on one container, with local Postgres 16 as the database. Network latency between client and server is therefore near zero. **Numbers from the deployed site still need to be added after deploy** (see *Still to measure*).
+Every number below comes from a run recorded in [`evidence/`](evidence). Nothing is estimated.
+
+### On the live deploy ([gondola-ring.netlify.app](https://gondola-ring.netlify.app))
+
+Netlify Server (region `cmh`) with Netlify Database and AI Gateway, run on 5 December 2026. The test client ran in a cloud sandbox whose traffic goes through an HTTPS proxy, so every time below includes that extra hop.
+
+**Browser** ([`evidence/live/e2e.json`](evidence/live/e2e.json), screenshots in [`evidence/live/screens`](evidence/live/screens)): 25 of 25 checks pass with no console errors. They cover the sample judge path on desktop and phone, and a three-browser live ring: host, recipient (phone) and guest (phone).
+
+| | |
+|---|---|
+| Sample button → market on screen | desktop 1,265 ms · phone 1,284 ms |
+| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 684 ms |
+| Throttled phone: landing → **Try a sample ring** button visible | 2,208 ms |
+| Throttled phone: sample button → market on screen | 3,026 ms |
+| Throttled phone: tap **Buy** → confirm → points updated | 968 ms |
+
+The curtain panel on the live site read: socket round trip 47 ms, first socket open 162 ms, Netlify Database connected, AI Gateway on ([screenshot](evidence/live/screens/desktop-04-curtain.png)).
+
+**Load** ([`evidence/live/`](evidence/live)): three runs, each 50 WebSockets across 2 rings (25 human players each, plus 4 bots per ring), trading for about 33 seconds. All connections came from one IP, so Gondola's own per-IP limit of 60 sockets a minute capped the run at 50.
+
+| Run | Trades sent / acknowledged | Trade → own ack (p50 · p95 · p99) | Trade → seen by another player (p50 · p99) |
+|---|---|---|---|
+| 1 | 587 / 585 | 44 · 50 · 84 ms | 41 · 61 ms |
+| 2 | 589 / 589 | 44 · 48 · 51 ms | 44 · 50 ms |
+| 3 | 599 / 599 | 44 · 50 · 82 ms | 43 · 65 ms |
+
+In run 1, two trades got no acknowledgement within 10 seconds. The check that tells a lost acknowledgement from a lost trade (resend the same trade id: the server answers "duplicate" if it settled it) was added after that run. Runs 2 and 3 had no missing acknowledgements, so those two remain undiagnosed.
+
+**Cold start** ([`evidence/live/cold-start.json`](evidence/live/cold-start.json)): measurement in progress (11 minutes idle, then a fresh visitor timed to prices on screen).
+
+### Local runs
+
+These ran on the Netlify Server harness (`scripts/dev-server.ts`) in one container, with local Postgres 16 as the database, so client-to-server network latency is near zero. They show what the server itself costs. The live numbers above show what a player sees.
 
 **Load** ([`evidence/load.json`](evidence/load.json)): 180 concurrent WebSockets across 5 rings, 36 human players per ring, all trading for 33.3 seconds (4 bots per ring trading too).
 
@@ -82,17 +114,12 @@ Browser timings are single runs and move by a few hundred ms between runs (the t
 
 **Server-side flow** ([`evidence/smoke.txt`](evidence/smoke.txt), [`evidence/live-flow.txt`](evidence/live-flow.txt)): a sample ring's market opens 47 ms after creation, and a 20-point buy in a 6-idea market moves that idea from 16.7% to 40.3%. The live-flow script runs 52 passing checks, with AI on through a mock gateway and with AI off. These cover recipient isolation, host-only actions, delete, and moderation.
 
-**Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 25 pass.
+**Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 27 pass.
 - **LMSR:** prices sum to 1, buys raise prices, costs stay positive, and the math stays stable at large quantities.
 - **Seal:** a commitment verifies, and any change to the ranking or salt fails.
 - **Moderation:** blocks abuse, spaced-out letters and links, and lets innocent words like "spicy", "cocktail" and "Scunthorpe" through.
 - **Content:** the AI-off card writer works, the personas are complete, and there are no money words.
-
-### Still to measure (on the deployed site)
-
-- Cold start after 10+ minutes idle: time to first price on screen.
-- The judge path from a real phone and a laptop over real networks.
-- A load run against the deploy (`npm run load -- https://<site>`; Netlify's own per-IP limits apply).
+- **Schema:** the copy the server applies at start matches the migration file exactly, and every statement is idempotent.
 
 ---
 
@@ -140,17 +167,17 @@ npm run load
 
 ## Deploy
 
-Needs a Netlify team on a credit-based plan with Netlify Server access, and Node 24 (set in `netlify.toml`).
+Needs a Netlify team on a **credit-based** plan (the credit-based Free plan works; the older Free plan refuses Netlify Server, Netlify Database and AI Gateway). Node 24 is set in `netlify.toml`.
 
-1. Create the site from this repo and enable **Netlify Database**. Migrations in `netlify/database/migrations` apply on deploy.
+1. Create the site from this repo. **Netlify Database** is provisioned on the first build because `@netlify/database` is a dependency. The server also applies the schema itself at start (every statement is idempotent), so any Postgres works through `DATABASE_URL` too.
 2. Set the seal key (64 hex characters; without it the server uses a development key and logs a warning):
    ```bash
    netlify env:set GONDOLA_SEAL_KEY "$(openssl rand -hex 32)"
    ```
-3. Enable **AI Gateway** (it injects `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL`). Optional:
+3. **AI Gateway** is on by default on credit-based plans and injects `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL`. Optional:
    - `GONDOLA_AI=off` forces template mode.
    - `GONDOLA_MODEL_FAST` and `GONDOLA_MODEL_RICH` override the models.
-4. Deploy.
+4. Deploy (`netlify deploy --prod`, or connect the repo for builds on push).
    - `netlify/functions/keep-warm.mts` pings `/api/health` every 4 minutes during the judging window only.
    - Set `GONDOLA_KEEPWARM=off` or `always` to change that.
 

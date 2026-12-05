@@ -95,7 +95,7 @@
 .final-title { font-size: clamp(64px, 11vw, 170px); text-align: center; margin: 0 0 34px; }
 .final-copy { padding: 20px; }
 
-.footer { padding: 48px clamp(20px, 6vw, 96px) 60px; border-top: 1px solid var(--line); background: #07030d; }
+.footer { padding: 48px clamp(20px, 6vw, 96px) calc(60px + var(--badge-room, 76px)); border-top: 1px solid var(--line); background: #07030d; }
 .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
 .footer-word { font-size: 40px; }
 .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }

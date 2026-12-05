@@ -1,0 +1,33 @@
+{
+  "base": "https://gondola-ring.netlify.app",
+  "ranAt": "2026-12-05T09:52:52.494Z",
+  "sockets": 50,
+  "rings": 2,
+  "playersPerRing": 25,
+  "durationSec": 33.3,
+  "setupMs": 23055,
+  "tradesSent": 599,
+  "tradesAccepted": 599,
+  "tradesPerSec": 18,
+  "errors": {},
+  "unacked": {
+    "total": 0,
+    "settledAckLost": 0,
+    "neverReachedServer": 0,
+    "unknown": 0
+  },
+  "ackMs": {
+    "p50": 44.4,
+    "p95": 49.7,
+    "p99": 81.6,
+    "max": 107.2
+  },
+  "fanoutMs": {
+    "samples": 575,
+    "p50": 43.3,
+    "p95": 49.3,
+    "p99": 64.9,
+    "max": 121.5
+  },
+  "serverReportedSockets": 50
+}

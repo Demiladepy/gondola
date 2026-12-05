@@ -30,7 +30,7 @@ async function page(browser, opts) {
 
 async function judgePath(browser, tag, opts) {
   const p = await page(browser, opts);
-  await p.goto(BASE + '/');
+  await p.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
   await p.waitForSelector('[data-testid=try-sample]');
   await p.waitForTimeout(1200);
   await shot(p, `${tag}-01-landing`);
@@ -78,7 +78,7 @@ async function judgePath(browser, tag, opts) {
 
 async function liveRing(browser) {
   const host = await page(browser, { viewport: { width: 1440, height: 900 } });
-  await host.goto(BASE + '/new');
+  await host.goto(BASE + '/new', { waitUntil: 'domcontentloaded', timeout: 60000 });
   await host.fill('#rcp', 'Tolu');
   await host.fill('#me', 'Sam');
   await host.click('button.btn-hero');
@@ -99,7 +99,7 @@ async function liveRing(browser) {
   });
 
   const rc = await page(browser, { ...devices['iPhone 13'] });
-  await rc.goto(rurl);
+  await rc.goto(rurl, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await rc.waitForSelector('[data-testid=start-taste]');
   check('live: recipient token stripped from URL', !rc.url().includes('k='));
   await rc.click('[data-testid=start-taste]');
@@ -113,7 +113,7 @@ async function liveRing(browser) {
   check('live: recipient sees no market', (await rc.locator('.idea').count()) === 0);
 
   const guest = await page(browser, { ...devices['Pixel 7'] });
-  await guest.goto(ringUrl);
+  await guest.goto(ringUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await guest.fill('[data-testid=handle]', 'Kemi');
   await guest.click('[data-testid=join]');
   await guest.waitForSelector('.idea .buy');
@@ -139,7 +139,7 @@ async function throttled(browser) {
   await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   const t0 = Date.now();
-  await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await p.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
   await p.waitForSelector('[data-testid=try-sample]');
   results.timings.throttled_landing_cta_visible_ms = Date.now() - t0;
   const fcp = await p.evaluate(() => performance.getEntriesByName('first-contentful-paint')[0]?.startTime);

@@ -1,6 +1,6 @@
 {
   "base": "https://gondola-ring.netlify.app",
-  "ranAt": "2026-12-05T09:37:55.719Z",
+  "ranAt": "2026-12-05T09:47:49.935Z",
   "checks": [
     {
       "name": "desktop: persona clues shown",
@@ -45,13 +45,79 @@
       "ok": true
     },
     {
-      "name": "run completed",
-      "ok": false,
-      "detail": "locator.innerText: Timeout 30000ms exceeded."
+      "name": "phone: trade spent points",
+      "ok": true,
+      "detail": "100 → 90"
+    },
+    {
+      "name": "phone: curtain shows LMSR table",
+      "ok": true
+    },
+    {
+      "name": "phone: browser verified the seal",
+      "ok": true
+    },
+    {
+      "name": "phone: private rank shown",
+      "ok": true
+    },
+    {
+      "name": "phone: verify panel matches",
+      "ok": true
+    },
+    {
+      "name": "phone: no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "live: recipient token stripped from URL",
+      "ok": true
+    },
+    {
+      "name": "live: recipient ranks 12 cards (real + decoys)",
+      "ok": true,
+      "detail": "12 cards"
+    },
+    {
+      "name": "live: recipient sees no market",
+      "ok": true
+    },
+    {
+      "name": "live: guest market shows only real ideas",
+      "ok": true
+    },
+    {
+      "name": "live: recipient never sees the gift",
+      "ok": true
+    },
+    {
+      "name": "live: no console errors (host)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "live: no console errors (recipient)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "live: no console errors (guest)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "throttled: no console errors",
+      "ok": true,
+      "detail": ""
     }
   ],
   "timings": {
-    "desktop_sample_click_to_market_ms": 1775,
-    "phone_sample_click_to_market_ms": 1333
+    "desktop_sample_click_to_market_ms": 1265,
+    "phone_sample_click_to_market_ms": 1284,
+    "throttled_landing_cta_visible_ms": 2208,
+    "throttled_first_contentful_paint_ms": 684,
+    "throttled_sample_click_to_market_ms": 3026,
+    "throttled_trade_tap_to_points_update_ms": 968
   }
 }

@@ -20,6 +20,7 @@ const fanout: number[] = [];
 const errors: Record<string, number> = {};
 const bump = (k: string) => (errors[k] = (errors[k] ?? 0) + 1);
 let sent = 0;
+const timedOut: { p: Player; id: string; ideaId: string }[] = [];
 let ok = 0;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -65,7 +66,8 @@ async function trader(p: Player, until: number) {
     const t0 = performance.now();
     p.sentAt.push(t0);
     sent++;
-    p.c.send({ t: 'trade', clientTradeId: id, ideaId: p.ideas[Math.floor(Math.random() * p.ideas.length)], spend: 1 });
+    const lastIdea = p.ideas[Math.floor(Math.random() * p.ideas.length)];
+    p.c.send({ t: 'trade', clientTradeId: id, ideaId: lastIdea, spend: 1 });
     try {
       const a: any = await p.c.wait((m: any) => m.t === 'tradeAck' && m.clientTradeId === id, 10000);
       acks.push(performance.now() - t0);
@@ -73,6 +75,7 @@ async function trader(p: Player, until: number) {
       else bump(a.error ?? 'rejected'), p.sentAt.pop();
     } catch {
       bump('ack timeout');
+      timedOut.push({ p, id, ideaId: lastIdea });
     }
     p.c.msgs.length = 0; // keep memory flat
     await sleep(1500 + Math.random() * 2000);
@@ -104,6 +107,20 @@ const elapsed = (performance.now() - t0) / 1000;
 clearInterval(hp);
 await sleep(500);
 
+// Any trade whose ack never arrived: resend the same id. "duplicate" means the server had settled it and
+// only the ack was lost on the way back; a fresh accept means the trade itself never reached the server.
+const unacked = { total: timedOut.length, settledAckLost: 0, neverReachedServer: 0, unknown: 0 };
+for (const t of timedOut) {
+  t.p.c.send({ t: 'trade', clientTradeId: t.id, ideaId: t.ideaId, spend: 1 });
+  try {
+    const a: any = await t.p.c.wait((m: any) => m.t === 'tradeAck' && m.clientTradeId === t.id, 10000);
+    if (a.duplicate) unacked.settledAckLost++;
+    else unacked.neverReachedServer++;
+  } catch {
+    unacked.unknown++;
+  }
+}
+
 const result = {
   base,
   ranAt: new Date().toISOString(),
@@ -116,12 +133,14 @@ const result = {
   tradesAccepted: ok,
   tradesPerSec: Math.round((sent / elapsed) * 10) / 10,
   errors,
+  unacked,
   ackMs: { p50: pct(acks, 0.5), p95: pct(acks, 0.95), p99: pct(acks, 0.99), max: pct(acks, 1) },
   fanoutMs: { samples: fanout.length, p50: pct(fanout, 0.5), p95: pct(fanout, 0.95), p99: pct(fanout, 0.99), max: pct(fanout, 1) },
   serverReportedSockets: Math.max(0, ...healthSamples.map((h) => h.sockets ?? 0)),
 };
 console.log(JSON.stringify(result, null, 2));
-mkdirSync('evidence', { recursive: true });
-writeFileSync('evidence/load.json', JSON.stringify(result, null, 2));
+const outDir = /localhost|127\.0\.0\.1/.test(base) ? 'evidence' : 'evidence/live';
+mkdirSync(outDir, { recursive: true });
+writeFileSync(outDir + '/load.json', JSON.stringify(result, null, 2));
 for (const p of all) p.c.close();
 process.exit(Object.keys(errors).length ? 1 : 0);

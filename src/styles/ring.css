@@ -289,3 +289,13 @@
 .fp { overflow-wrap: anywhere; max-width: 520px; }
 .center-phase, .ring-body { min-width: 0; }
 .ring { overflow-x: clip; }
+
+/* Netlify adds a fixed "Powered by Netlify" badge (about 64px tall) in the bottom-right corner on this plan.
+   Keep every tappable thing clear of that strip. */
+:root { --badge-room: 76px; }
+.ring { padding-bottom: calc(60px + var(--badge-room)); }
+.new-ring, .doc, .gone { padding-bottom: calc(40px + var(--badge-room)); }
+@media (max-width: 640px) {
+  .modal.sheet { padding-bottom: calc(24px + var(--badge-room) + env(safe-area-inset-bottom)); }
+  .modal-back:not(:has(.sheet)) { padding-bottom: var(--badge-room); }
+}

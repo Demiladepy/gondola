@@ -1,0 +1,17 @@
+{
+  "note": "First of three live runs. The JSON file was overwritten by the next run before it was copied; these values are the script's own output from that run, saved by hand. The check that tells 'ack lost' from 'trade lost' was added after this run, so the 2 timeouts are undiagnosed.",
+  "base": "https://gondola-ring.netlify.app",
+  "ranAt": "2026-12-05T09:50:39.116Z",
+  "sockets": 50,
+  "rings": 2,
+  "playersPerRing": 25,
+  "durationSec": 33.4,
+  "setupMs": 23486,
+  "tradesSent": 587,
+  "tradesAccepted": 585,
+  "tradesPerSec": 17.6,
+  "errors": { "ack timeout": 2 },
+  "ackMs": { "p50": 44.2, "p95": 49.6, "p99": 83.6, "max": 87.5 },
+  "fanoutMs": { "samples": 562, "p50": 40.7, "p95": 46.1, "p99": 61.4, "max": 66 },
+  "serverReportedSockets": 50
+}
