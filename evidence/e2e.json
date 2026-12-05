@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:8888",
-  "ranAt": "2026-12-05T22:54:24.064Z",
+  "ranAt": "2026-12-05T23:41:00.538Z",
   "checks": [
     {
       "name": "desktop: persona clues shown",
@@ -77,7 +77,7 @@
     {
       "name": "live: the gift link and the recipient’s screen never name the ring",
       "ok": true,
-      "detail": "tipsy-trombone-windmill"
+      "detail": "frothy-walrus-observatory"
     },
     {
       "name": "live: recipient ranks 12 cards (real + decoys)",
@@ -163,11 +163,11 @@
     }
   ],
   "timings": {
-    "desktop_sample_click_to_market_ms": 851,
-    "phone_sample_click_to_market_ms": 804,
-    "throttled_landing_cta_visible_ms": 3505,
-    "throttled_first_contentful_paint_ms": 1652,
-    "throttled_sample_click_to_market_ms": 2866,
-    "throttled_trade_tap_to_points_update_ms": 1826
+    "desktop_sample_click_to_market_ms": 1049,
+    "phone_sample_click_to_market_ms": 883,
+    "throttled_landing_cta_visible_ms": 3744,
+    "throttled_first_contentful_paint_ms": 1804,
+    "throttled_sample_click_to_market_ms": 2763,
+    "throttled_trade_tap_to_points_update_ms": 1928
   }
 }

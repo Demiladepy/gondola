@@ -126,6 +126,7 @@ export function useRing(ringId: string, opts: { spectate?: boolean; gift?: boole
         setCurtain(m.stats);
         break;
       case 'error':
+        if (m.code === 'no_hello') break; // a message overtook hello during a reconnect: the resend covers it
         if (m.code === 'no_ring') {
           stopped.current = true;
           setConn('gone');

@@ -1,0 +1,56 @@
+{
+  "base": "http://localhost:8888",
+  "ranAt": "2026-12-05T23:40:48.117Z",
+  "sockets": 10,
+  "rings": 2,
+  "playersPerRing": 5,
+  "durationSec": 26.7,
+  "setupMs": 92,
+  "rampMs": 0,
+  "tradesSent": 91,
+  "tradesAccepted": 91,
+  "tradesPerSec": 3.4,
+  "errors": {},
+  "unacked": {
+    "total": 0,
+    "settledAckLost": 0,
+    "neverReachedServer": 0,
+    "unknown": 0
+  },
+  "ackMs": {
+    "p50": 1.2,
+    "p95": 2077.9,
+    "p99": 2643.4,
+    "max": 2643.4
+  },
+  "fanoutMs": {
+    "samples": 70,
+    "p50": 1,
+    "p95": 2765.7,
+    "p99": 4124.5,
+    "max": 4124.5
+  },
+  "socketsClosedDuringRun": 10,
+  "reconnects": {
+    "count": 10,
+    "failed": 0,
+    "resentTrades": 9
+  },
+  "acksMarkedDuplicate": 0,
+  "closeCodes": {
+    "1012 Server restarting": 10
+  },
+  "closedAtSecFromStart": [
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+  ],
+  "serverReportedSockets": 10
+}

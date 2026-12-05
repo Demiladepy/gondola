@@ -222,6 +222,19 @@ export class Hub {
     return true;
   }
 
+  private hellos = new WeakMap<Conn, Promise<void>>();
+
+  private async hello(c: Conn, m: Extract<ClientMsg, { t: 'hello' }>) {
+    if (c.ringId) this.rings.get(c.ringId)?.detach(c);
+    const ring =
+      typeof m.ringId === 'string' ? await this.getRing(m.ringId)
+      : typeof m.recipientToken === 'string' ? await this.ringForRecipient(m.recipientToken)
+      : null;
+    if (!ring) return c.send({ t: 'error', code: 'no_ring', message: 'This ring has floated away (or never existed).' });
+    c.playerId = null;
+    ring.attach(c, m);
+  }
+
   async onMessage(c: Conn, raw: string) {
     if (raw.length > 4096) return c.send({ t: 'error', code: 'size', message: 'Message too large.' });
     let m: ClientMsg;
@@ -235,23 +248,26 @@ export class Hub {
       if (m.t === 'ping') return c.send({ t: 'pong', at: m.at, serverNow: now() });
       if (!this.allow(c, m.t === 'hello' ? 10 : 1)) return;
       if (m.t === 'hello') {
-        if (c.ringId) this.rings.get(c.ringId)?.detach(c);
-        const ring =
-          typeof m.ringId === 'string' ? await this.getRing(m.ringId)
-          : typeof m.recipientToken === 'string' ? await this.ringForRecipient(m.recipientToken)
-          : null;
-        if (!ring) return c.send({ t: 'error', code: 'no_ring', message: 'This ring has floated away (or never existed).' });
-        c.playerId = null;
-        ring.attach(c, m);
-        return;
+        const done = this.hello(c, m);
+        this.hellos.set(c, done);
+        try {
+          return await done;
+        } finally {
+          if (this.hellos.get(c) === done) this.hellos.delete(c);
+        }
       }
+      // A client sends hello and then, at once, any trades it never saw acknowledged. Hello may still be
+      // loading the ring (from the database after a restart): wait for it, so those trades land in the ring.
+      const pendingHello = this.hellos.get(c);
+      if (pendingHello) await pendingHello.catch(() => {});
       if (m.t === 'curtain') {
         c.curtain = !!m.on;
         if (c.curtain) this.pushCurtain(c);
         return;
       }
       const ring = c.ringId ? this.rings.get(c.ringId) : null;
-      if (!ring) return c.send({ t: 'error', code: 'no_ring', message: 'Say hello to a ring first.' });
+      // Not 'no_ring': the client reads that as "this ring is gone" and stops reconnecting.
+      if (!ring) return c.send({ t: 'error', code: 'no_hello', message: 'Say hello to a ring first.' });
       await ring.handle(c, m);
     } catch (e) {
       log('message error', (e as Error).stack);

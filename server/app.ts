@@ -6,9 +6,11 @@ import { hub } from './hub';
 import type { Conn } from './ring';
 import { RateLimiter, hashToken, log } from './util';
 
-const createLimiter = new RateLimiter(12, 60 * 60_000);
-const sampleLimiter = new RateLimiter(40, 60 * 60_000);
-const socketLimiter = new RateLimiter(60, 60_000);
+// Per-IP limits, sized for many people behind one address: a party on one Wi-Fi, or a whole office
+// trying the sample ring at once. Per-socket flooding is handled separately in the hub.
+const createLimiter = new RateLimiter(30, 60 * 60_000);
+const sampleLimiter = new RateLimiter(150, 60 * 60_000);
+const socketLimiter = new RateLimiter(240, 60_000);
 let connSeq = 0;
 
 const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =>
