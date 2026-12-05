@@ -4,6 +4,8 @@
 
 Built on **Netlify Server** for Netlify Unwrapped (Track 1).
 
+**Play it:** [gondola-ring.netlify.app](https://gondola-ring.netlify.app) · **Watch it:** [the judge path in 52 seconds](evidence/demo/judge-path.mp4), recorded on the live site by [`scripts/record.cjs`](scripts/record.cjs) (silent).
+
 Named after the basket Mathias built under BitBalloon in 2013 ([Wade Wegner, *The 13-year story of Netlify Drop*](https://www.netlify.com/blog/thirteen-years-of-netlify-drop/)). No voting-ring detectors were harmed.
 
 ---
