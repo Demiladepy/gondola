@@ -1,6 +1,6 @@
 {
   "base": "https://gondola-ring.netlify.app",
-  "ranAt": "2026-12-05T09:47:49.935Z",
+  "ranAt": "2026-12-05T10:57:12.375Z",
   "checks": [
     {
       "name": "desktop: persona clues shown",
@@ -88,7 +88,47 @@
       "ok": true
     },
     {
+      "name": "tv: party screen shows the live board",
+      "ok": true
+    },
+    {
+      "name": "tv: party screen shows a join QR code",
+      "ok": true
+    },
+    {
+      "name": "card: recipient sees the signature count",
+      "ok": true
+    },
+    {
+      "name": "card: recipient cannot read it before the reveal",
+      "ok": true
+    },
+    {
+      "name": "reactions: reach the recipient and the party screen",
+      "ok": true
+    },
+    {
+      "name": "reactions: the recipient can cheer back, marked as them",
+      "ok": true
+    },
+    {
+      "name": "plan: gift plan shown after the reveal",
+      "ok": true
+    },
+    {
+      "name": "card: everyone reads the signed card after the reveal",
+      "ok": true
+    },
+    {
+      "name": "card: the recipient reads it on the surprise screen",
+      "ok": true
+    },
+    {
       "name": "live: recipient never sees the gift",
+      "ok": true
+    },
+    {
+      "name": "replay: plays the saved history through to the bell",
       "ok": true
     },
     {
@@ -107,17 +147,22 @@
       "detail": ""
     },
     {
+      "name": "live: no console errors (party screen)",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "throttled: no console errors",
       "ok": true,
       "detail": ""
     }
   ],
   "timings": {
-    "desktop_sample_click_to_market_ms": 1265,
-    "phone_sample_click_to_market_ms": 1284,
-    "throttled_landing_cta_visible_ms": 2208,
-    "throttled_first_contentful_paint_ms": 684,
-    "throttled_sample_click_to_market_ms": 3026,
-    "throttled_trade_tap_to_points_update_ms": 968
+    "desktop_sample_click_to_market_ms": 1321,
+    "phone_sample_click_to_market_ms": 1275,
+    "throttled_landing_cta_visible_ms": 2395,
+    "throttled_first_contentful_paint_ms": 1108,
+    "throttled_sample_click_to_market_ms": 2870,
+    "throttled_trade_tap_to_points_update_ms": 1548
   }
 }

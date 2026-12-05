@@ -1,6 +1,9 @@
 
- Test Files  3 passed (3)
-      Tests  25 passed (25)
-   Start at  13:19:56
-   Duration  208ms (transform 51%, tests 23%, import 21%, worker 5%)
+ RUN  v5.1.2 /home/user/gondola
+
+
+ Test Files  5 passed (5)
+      Tests  36 passed (36)
+   Start at  11:01:24
+   Duration  5.68s (tests 98%, import 1%, transform 1%)
 

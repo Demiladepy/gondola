@@ -174,6 +174,28 @@ export default function Landing() {
         </div>
       </section>
 
+      <section className="server party" aria-labelledby="party-title">
+        <div className="section-head reveal-on-scroll">
+          <div className="kicker">For the real occasion</div>
+          <h2 id="party-title" className="display section-title">One room, <span className="title-fill">or five time zones.</span></h2>
+          <p className="muted section-lede">A ring runs for three minutes at a party, or for a whole day when friends are scattered.</p>
+        </div>
+        <div className="tiles">
+          {[
+            ['The party screen', 'Put a ring on the TV. A big live board, the commentary and a QR code to climb in; everyone trades from their phone.'],
+            ['Long rings', 'One hour or one day. Friends trade when they can, add the bell to their calendar, and the bell rings on time even if nobody has the page open.'],
+            ['Sign the card', 'Each friend leaves a line. The recipient sees the card fill up while they wait, and reads it when the envelope opens.'],
+            ['The plan', 'After the reveal: the gift, a plan B from the recipient’s own ranking, who called it, and a replay of the whole market.'],
+          ].map(([t, d], i) => (
+            <div key={t} className={`tile reveal-on-scroll d${i + 1}`}>
+              <div className="tile-n mono">0{i + 1}</div>
+              <h3>{t}</h3>
+              <p className="muted">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="server" aria-labelledby="server-title">
         <div className="section-head reveal-on-scroll">
           <div className="kicker">Built on Netlify Server</div>
@@ -185,7 +207,7 @@ export default function Landing() {
             ['Connections stay open', 'Every player holds a WebSocket. Every trade, tick and commentary line is pushed the instant it happens.'],
             ['State sticks around', 'The market maker, the sealed answer, the timers and the bots live in memory. One authority settles every trade.'],
             ['Waiting is cheap', 'Commentary and card rewriting wait on AI models while the same event loop keeps serving trades.'],
-            ['Lifecycle hooks', 'Open rings are restored on start, load is reported on health checks, and everything is flushed to Netlify Database on shutdown.'],
+            ['Lifecycle hooks', 'Open rings are restored on start, load is reported on health checks, and everything is flushed to Netlify Database on shutdown. A scheduled function wakes the server when a long ring’s bell is due.'],
           ].map(([t, d], i) => (
             <div key={t} className={`tile reveal-on-scroll d${i + 1}`}>
               <div className="tile-n mono">0{i + 1}</div>

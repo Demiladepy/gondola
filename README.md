@@ -20,6 +20,17 @@ Named after the basket Mathias built under BitBalloon in 2013 ([Wade Wegner, *Th
 
 A live ring (**Start a ring for someone**) does all of this with real friends. The host shares a private link with the recipient, who does the taste check on their phone and then sees only *"Your ring found your gift"*. The recipient never sees the market or the winner.
 
+## For the real occasion
+
+Gift-giving happens at a party in one room, or across a group chat spread over time zones. A ring handles both.
+
+- **The party screen** (`/r/<ring>/tv`). Put a ring on a TV or projector: a big live board, the commentary, the countdown and a QR code to join. It connects as a spectator holding nobody's tokens, so it can never trade, act as host, or open the recipient's view, even on the host's own laptop.
+- **Long rings.** Besides 3, 5 and 10 minutes, a market can run for **1 hour** or **1 day**. Friends trade when they can, and **Add to calendar** downloads the bell as an `.ics` event. Bots sit out long rings, since they would be trading in an empty room. A Netlify Scheduled Function (`netlify/functions/bell-keeper.mts`) asks Netlify Database every minute whether a bell is due and only then wakes the server, which restores the ring and rings the bell. The server is left asleep the rest of the time.
+- **Live reactions.** Six fixed emoji float across every screen in the ring, the recipient's and the party screen's included. They travel over the same WebSocket as trades, are rate-limited per screen, and are never stored. Nothing typed ever floats. The recipient can cheer back, and their reactions are marked as theirs.
+- **Sign the card.** Each friend writes one line (up to 140 characters, moderated like ideas). While the market runs, the recipient sees only how many friends have signed. The card opens on their surprise screen after the reveal, the one thing from the ring they get to read.
+- **The gift plan.** After the reveal, players get the plan: the gift, a plan B (the recipient's next real pick from their own sealed ranking), the budget, and who held the winning idea at the bell. One button copies it to send to whoever is buying.
+- **Replay.** Watch the whole market again from the price history saved in Netlify Database, with every lead change marked and the bell at the end. The history thins its older half when it fills, so a 1-day ring replays from its first trade.
+
 ## Why it needs Netlify Server
 
 | What | How |
@@ -29,6 +40,7 @@ A live ring (**Start a ring for someone**) does all of this with real friends. T
 | Long-running loops | Bots trade on timers, the market clock runs server-side, and AI commentary runs alongside trading (on price swings, the bell and the reveal), with template fallbacks. |
 | Lifecycle hooks | `onStart` restores open rings from Netlify Database. `onHealthCheck` reports socket and ring utilization. `onShutdown` flushes everything, then closes sockets with code 1012 so clients reconnect at once. |
 | Netlify Database | Rings, ideas, players, tape and seals persist (`netlify/database/migrations`). Human trades are written immediately, everything else in a 1-second batch. |
+| Scheduled Functions | `bell-keeper` checks Netlify Database each minute and wakes the server only when a long ring's bell is due, so the bell rings on time with nobody connected. `keep-warm` pings during the judging window. |
 | AI Gateway | Card rewriting (one voice for every card, plus decoys), idea suggestions, moderation and commentary. Hard caps per ring and per day; every call has a non-AI fallback. |
 
 ## The seal, honestly
@@ -98,28 +110,29 @@ These ran on the Netlify Server harness (`scripts/dev-server.ts`) in one contain
 - **SIGTERM** (graceful): back up with a snapshot served 232 ms after restart. Market state exact (every share count matches, max diff 0), players, holdings and points restored. A trade resent with the same id is ignored. Bots resume.
 - **SIGKILL** (hard): back up in 229 ms. Players, holdings and human trades restored. Lost 2 bot tape entries, which is at most one unflushed 1-second batch (across three runs: 0, 1 and 2).
 
-**Browser** ([`evidence/e2e.json`](evidence/e2e.json), screenshots in [`evidence/screens`](evidence/screens)): 25 of 25 checks pass, with no console errors, for:
+**Browser** ([`evidence/e2e.json`](evidence/e2e.json), screenshots in [`evidence/screens`](evidence/screens)): 36 of 36 checks pass, with no console errors, for:
 - the sample judge path on desktop (1440×900) and phone (iPhone 13 emulation);
-- the full live-ring flow with host, recipient and guest in three separate browsers.
+- the full live-ring flow with host, recipient, guest and a party screen in four separate browsers: the recipient sees the card's signature count but not its words until the reveal, reactions reach the recipient and the party screen, the recipient's own reaction is marked as theirs, the gift plan and the signed card appear after the reveal (the card on the recipient's screen too, the plan never), and the replay plays through to the bell.
 
 Browser timings are single runs and move by a few hundred ms between runs (the throttled ones most).
 
 | | |
 |---|---|
-| Sample button → market on screen | desktop 943 ms · phone 828 ms |
-| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,276 ms |
-| Throttled phone: landing → **Try a sample ring** button visible | 3,546 ms |
-| Throttled phone: sample button → market on screen | 2,830 ms |
-| Throttled phone: tap **Buy** → confirm → points updated | 2,193 ms |
+| Sample button → market on screen | desktop 1,058 ms · phone 790 ms |
+| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,552 ms |
+| Throttled phone: landing → **Try a sample ring** button visible | 3,496 ms |
+| Throttled phone: sample button → market on screen | 2,625 ms |
+| Throttled phone: tap **Buy** → confirm → points updated | 1,850 ms |
 
-**Server-side flow** ([`evidence/smoke.txt`](evidence/smoke.txt), [`evidence/live-flow.txt`](evidence/live-flow.txt)): a sample ring's market opens 47 ms after creation, and a 20-point buy in a 6-idea market moves that idea from 16.7% to 40.3%. The live-flow script runs 52 passing checks, with AI on through a mock gateway and with AI off. These cover recipient isolation, host-only actions, delete, and moderation.
+**Server-side flow** ([`evidence/smoke.txt`](evidence/smoke.txt), [`evidence/live-flow.txt`](evidence/live-flow.txt)): a sample ring's market opens 36 ms after creation, and a 20-point buy in a 6-idea market moves that idea from 16.7% to 40.3%. The live-flow script runs 52 passing checks, with AI on through a mock gateway and with AI off. These cover recipient isolation, host-only actions, delete, and moderation.
 
-**Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 27 pass.
+**Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 36 pass.
 - **LMSR:** prices sum to 1, buys raise prices, costs stay positive, and the math stays stable at large quantities.
 - **Seal:** a commitment verifies, and any change to the ranking or salt fails.
 - **Moderation:** blocks abuse, spaced-out letters and links, and lets innocent words like "spicy", "cocktail" and "Scunthorpe" through.
 - **Content:** the AI-off card writer works, the personas are complete, and there are no money words.
-- **Schema:** the copy the server applies at start matches the migration file exactly, and every statement is idempotent.
+- **Schema:** the copy the server applies at start matches the migration files exactly, in order, and every statement is idempotent.
+- **Rings:** bots sit out a 1-hour ring even when the host asks for them; a ring restored after its bell was due rings it and opens the envelope at once; the recipient sees only the card's signature count before the reveal; signing again replaces your line, and unkind, empty or overlong lines are refused; the recipient and a party screen can't sign; reactions are limited to the fixed set and rate-limited; a party screen holds nobody's tokens even if it sends them; price history stays under its cap and keeps the opening point and the bell.
 
 ---
 
@@ -186,11 +199,11 @@ Needs a Netlify team on a **credit-based** plan (the credit-based Free plan work
 ```
 netlify/server/index.ts     Netlify Server entry: handler, lifecycle hooks, config
 netlify/database/           migrations
-netlify/functions/          keep-warm schedule
+netlify/functions/          bell-keeper (long rings) and keep-warm schedules
 server/                     hub (process), ring (game + market authority), store, vault, AI
 shared/                     LMSR, seal, protocol, moderation, content, config
 src/                        React client: landing, market, bell, reveal, curtain, phases
-scripts/                    local harness, smoke / restore / live-flow / e2e / load tests
+scripts/                    local harness, smoke / restore / live-flow / e2e / load / long-ring tests
 evidence/                   recorded results and screenshots
 ```
 

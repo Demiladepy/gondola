@@ -12,6 +12,7 @@ export function Privacy() {
       <ul>
         <li>The recipient’s <b>first name</b>, the occasion and the budget band.</li>
         <li>Players’ <b>nicknames</b>, their points and trades.</li>
+        <li>The lines friends write on the <b>card</b> for the recipient.</li>
         <li>The <b>gift ideas</b> and decoys.</li>
         <li>The recipient’s <b>sealed ranking</b> and its salt, encrypted at rest (AES-256-GCM) until the bell.</li>
         <li>A hash of each private link token (host, recipient, player), never the token itself.</li>
@@ -19,9 +20,9 @@ export function Privacy() {
       <h2>Why</h2>
       <p>So the market works live, survives a server restart, and so everyone can verify the envelope at the reveal.</p>
       <h2>What’s not stored</h2>
-      <p>No accounts, no emails, no phone numbers, no tracking cookies, no analytics. Your tokens live in your own browser’s storage.</p>
+      <p>No accounts, no emails, no phone numbers, no tracking cookies, no analytics. Your tokens live in your own browser’s storage. Emoji reactions are passed between screens live and never stored.</p>
       <h2>AI</h2>
-      <p>Ideas, nicknames and short game facts are sent through Netlify AI Gateway to tidy up cards, write decoys, check text is kind, and write commentary. The gateway does not store prompts or outputs.</p>
+      <p>Ideas, nicknames, card lines and short game facts are sent through Netlify AI Gateway to tidy up cards, write decoys, check text is kind, and write commentary. The gateway does not store prompts or outputs.</p>
       <h2>When it’s deleted</h2>
       <p>Live rings are deleted {Math.round(CONFIG.retentionHoursLive / 24)} days after the reveal. Sample rings are deleted after {CONFIG.retentionHoursSample} hours. The host can delete a ring at any time from the ring page. The app and sample rings stay live through December 31.</p>
       <h2>Points, never money</h2>

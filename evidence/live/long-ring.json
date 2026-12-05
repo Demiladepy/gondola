@@ -1,0 +1,12 @@
+{
+  "start": {
+    "ringId": "wistful-biscuit-pier",
+    "startedAt": "2026-12-05T11:00:26.670Z",
+    "marketSeconds": 3600,
+    "botsEnabled": false,
+    "botsInRing": 0,
+    "marketEndsAt": "2026-12-05T12:00:25.916Z",
+    "instanceAtStart": "0dde7fcd",
+    "socketsLeftOpen": 0
+  }
+}

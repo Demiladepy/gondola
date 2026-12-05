@@ -1,5 +1,5 @@
-PASS  sample ring created: frothy-pretzel-observatory
-PASS  market open in 47ms
+PASS  sample ring created: jaunty-dumpling-planetarium
+PASS  market open in 36ms
 PASS  commitment published before trading
 PASS  four labelled bots
 PASS  six real ideas tradable (decoys never listed)
@@ -14,4 +14,4 @@ PASS  envelope opened
 PASS  client re-verified the fingerprint: Verified
 PASS  winner = highest-ranked real idea
 PASS  own rank delivered privately: {"rank":5,"of":5,"score":80}
-done in 3060 ms
+done in 3046 ms

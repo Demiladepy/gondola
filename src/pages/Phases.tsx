@@ -267,6 +267,11 @@ export function RecipientWaiting({ snap }: { snap: RingSnapshot }) {
             ? 'It’s a surprise, so this is all you get to see. It was chosen from what you told us you’d love.'
             : 'Your friends are trading on what you’ll love. There’s nothing to peek at, promise.'}
       </p>
+      {!before && !after && (
+        <p className="muted" data-testid="pulse">
+          {(() => { const n = snap.players.filter((p) => !p.isBot).length; return `${n} friend${n === 1 ? '' : 's'} in the ring`; })()}{snap.isLong && snap.marketEndsAt ? ` · the envelope opens ${new Date(snap.marketEndsAt).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}
+        </p>
+      )}
       {snap.noteCount > 0 && !after && (
         <p className="card-count" data-testid="card-count">
           <b className="display">{snap.noteCount}</b> {snap.noteCount === 1 ? 'friend has' : 'friends have'} signed your card. It opens with the reveal.
