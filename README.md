@@ -118,11 +118,11 @@ Browser timings are single runs and move by a few hundred ms between runs (the t
 
 | | |
 |---|---|
-| Sample button → market on screen | desktop 1,058 ms · phone 790 ms |
-| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,552 ms |
-| Throttled phone: landing → **Try a sample ring** button visible | 3,496 ms |
-| Throttled phone: sample button → market on screen | 2,625 ms |
-| Throttled phone: tap **Buy** → confirm → points updated | 1,850 ms |
+| Sample button → market on screen | desktop 942 ms · phone 722 ms |
+| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,648 ms |
+| Throttled phone: landing → **Try a sample ring** button visible | 3,350 ms |
+| Throttled phone: sample button → market on screen | 2,913 ms |
+| Throttled phone: tap **Buy** → confirm → points updated | 1,576 ms |
 
 **Server-side flow** ([`evidence/smoke.txt`](evidence/smoke.txt), [`evidence/live-flow.txt`](evidence/live-flow.txt)): a sample ring's market opens 36 ms after creation, and a 20-point buy in a 6-idea market moves that idea from 16.7% to 40.3%. The live-flow script runs 52 passing checks, with AI on through a mock gateway and with AI off. These cover recipient isolation, host-only actions, delete, and moderation.
 

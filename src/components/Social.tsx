@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { RingSnapshot } from '../../shared/protocol';
 import { CONFIG } from '../../shared/config';
 import type { Reaction, RingApi } from '../lib/useRing';
@@ -22,10 +22,26 @@ export function ReactionLayer({ reactions, big = false }: { reactions: Reaction[
 }
 
 export function ReactionBar({ api }: { api: RingApi }) {
+  // On phones the row folds into one button so it never sits on top of the ideas.
+  const [open, setOpen] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const keepOpen = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpen(false), 4000);
+  };
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   return (
-    <div className="react-bar" role="group" aria-label="Send a reaction to everyone in the ring">
+    <div className={`react-bar ${open ? 'open' : ''}`} role="group" aria-label="Send a reaction to everyone in the ring">
+      <button
+        className="react-btn react-toggle"
+        aria-expanded={open}
+        aria-label={open ? 'Hide reactions' : 'Show reactions'}
+        onClick={() => { setOpen((o) => !o); keepOpen(); }}
+      >
+        {open ? '✕' : '🎉'}
+      </button>
       {CONFIG.reactions.map((e) => (
-        <button key={e} className="react-btn" onClick={() => api.react(e)} aria-label={`React ${e}`}>
+        <button key={e} className="react-btn react-emoji-btn" onClick={() => { api.react(e); keepOpen(); }} aria-label={`React ${e}`}>
           {e}
         </button>
       ))}

@@ -142,11 +142,15 @@ async function liveRing(browser) {
   check('card: recipient cannot read it before the reveal', !(await rc.content()).includes('Saturday plans are on us'));
 
   // Live reactions over the same WebSocket: a guest's reaction reaches the recipient and the party screen.
-  await guest.locator('.react-btn').first().click();
+  const react = async (p, i) => {
+    if (await p.locator('.react-toggle').isVisible()) await p.click('.react-toggle'); // phones: the row is folded
+    await p.locator('.react-emoji-btn').nth(i).click();
+  };
+  await react(guest, 0);
   const seen = await Promise.all([rc, tv].map((p) => p.waitForSelector('.react-float', { timeout: 5000 }).then(() => true).catch(() => false)));
   check('reactions: reach the recipient and the party screen', seen.every(Boolean));
   await rc.waitForTimeout(4500);
-  await rc.locator('.react-btn').nth(4).click();
+  await react(rc, 4);
   check('reactions: the recipient can cheer back, marked as them', await guest.waitForSelector('.react-float.from-recipient', { timeout: 5000 }).then(() => true).catch(() => false));
   await shot(tv, 'live-05b-party-screen');
 

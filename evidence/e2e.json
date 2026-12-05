@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:8898",
-  "ranAt": "2026-12-05T10:53:42.357Z",
+  "ranAt": "2026-12-05T11:08:06.283Z",
   "checks": [
     {
       "name": "desktop: persona clues shown",
@@ -158,11 +158,11 @@
     }
   ],
   "timings": {
-    "desktop_sample_click_to_market_ms": 1058,
-    "phone_sample_click_to_market_ms": 790,
-    "throttled_landing_cta_visible_ms": 3496,
-    "throttled_first_contentful_paint_ms": 1552,
-    "throttled_sample_click_to_market_ms": 2625,
-    "throttled_trade_tap_to_points_update_ms": 1850
+    "desktop_sample_click_to_market_ms": 942,
+    "phone_sample_click_to_market_ms": 722,
+    "throttled_landing_cta_visible_ms": 3350,
+    "throttled_first_contentful_paint_ms": 1648,
+    "throttled_sample_click_to_market_ms": 2913,
+    "throttled_trade_tap_to_points_update_ms": 1576
   }
 }
