@@ -78,7 +78,7 @@ The curtain panel on the live site read: socket round trip 47 ms, first socket o
 
 In run 1, two trades got no acknowledgement within 10 seconds. The check that tells a lost acknowledgement from a lost trade (resend the same trade id: the server answers "duplicate" if it settled it) was added after that run. Runs 2 and 3 had no missing acknowledgements, so those two remain undiagnosed.
 
-**Cold start** ([`evidence/live/cold-start.json`](evidence/live/cold-start.json)): measurement in progress (11 minutes idle, then a fresh visitor timed to prices on screen).
+**Cold start** ([`evidence/live/cold-start.json`](evidence/live/cold-start.json)): after 11 minutes with no traffic (Netlify Server stops after 5 idle minutes), a fresh visitor started a new server instance, which reported 0 seconds of uptime. The landing page's **Try a sample ring** button was visible at 1,349 ms (static files come from the CDN, so they don't wait for the server), and the sample market's prices were on screen 2,834 ms after navigation began. One run.
 
 ### Local runs
 
