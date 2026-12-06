@@ -7,6 +7,7 @@ import { bellIcs, bellTime, ideaColor, pct, pct1, pts, short } from '../lib/form
 import { SignCard } from '../components/Social';
 import { Countdown, Modal } from '../components/bits';
 import { unlockAudio } from '../lib/sound';
+import { PriceView } from '../components/Three';
 
 /** Probability lines. `span` pins the time axis (the replay draws into a fixed frame); `tall` is the party screen. */
 export function Chart({ snap, span, tall = false }: { snap: RingSnapshot; span?: [number, number]; tall?: boolean }) {
@@ -286,7 +287,7 @@ export default function Market({ snap, api }: { snap: RingSnapshot; api: RingApi
               </button>
             </div>
           )}
-          <Chart snap={snap} />
+          <PriceView snap={snap} chart={<Chart snap={snap} />} />
           <div className="legend">
             {snap.ideas.map((i, k) => (
               <span key={i.id}><i style={{ background: ideaColor(k) }} />{i.letter} {pct(snap.prices[k] ?? 0)}</span>

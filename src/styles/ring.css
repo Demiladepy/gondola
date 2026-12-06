@@ -300,3 +300,25 @@
   .modal.sheet { padding-bottom: calc(24px + var(--badge-room) + env(safe-area-inset-bottom)); }
   .modal-back:not(:has(.sheet)) { padding-bottom: var(--badge-room); }
 }
+
+/* Sky race: the 3D price view. */
+.price-view { position: relative; }
+.view-tabs { position: absolute; top: 8px; right: 0; z-index: 2; display: flex; gap: 4px; }
+.view-tabs .chip { padding: 3px 10px; font-size: 12px; }
+.sky-race { position: relative; margin: 6px 0; height: 240px; border-radius: 14px; overflow: hidden;
+  background: radial-gradient(120% 80% at 30% 110%, rgba(255, 122, 69, 0.35), transparent 60%), linear-gradient(180deg, #1b0b33 0%, #3a1450 55%, #7a2a5c 100%); }
+.sky-race.tall { height: 40vh; }
+.sky-race canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sky-loading { animation: pulse 1.4s ease-in-out infinite alternate; }
+@keyframes pulse { to { opacity: 0.6 } }
+.sky-labels { position: absolute; inset: 0; pointer-events: none; }
+.sky-label { position: absolute; left: 0; top: 0; display: flex; gap: 5px; align-items: baseline; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  background: rgba(10, 5, 18, 0.72); border: 1px solid var(--c); color: var(--cream, #fff4e3); font-size: 12px; font-variant-numeric: tabular-nums; will-change: transform; transition: opacity 0.6s; }
+.sky-label b { color: var(--c); font-family: var(--display, inherit); }
+.sky-label.lead { background: var(--c); color: #120a1f; }
+.sky-label.lead b { color: #120a1f; }
+.sky-label.sunk { opacity: 0.55; }
+.sky-axis { position: absolute; left: 8px; top: 0; bottom: 0; pointer-events: none; }
+.sky-axis i { position: absolute; left: 0; transform: translateY(-50%); font-style: normal; font-size: 10px; color: rgba(255, 244, 227, 0.45); }
+.tv-chart .sky-race { height: 36vh; }
+@media (max-width: 640px) { .sky-race { height: 220px; } .sky-label { font-size: 11px; padding: 1px 6px; } }

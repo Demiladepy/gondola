@@ -10,6 +10,7 @@ import Loading from '../components/Loading';
 import { Chart, Commentary, Players } from './Market';
 import Reveal, { BellOverlay } from './Reveal';
 import { bell, unlockAudio } from '../lib/sound';
+import { PriceView } from '../components/Three';
 
 function BigQR({ url, size }: { url: string; size: number }) {
   const [svg, setSvg] = useState('');
@@ -64,7 +65,7 @@ export default function Tv({ ringId }: { ringId: string }) {
             <div className="kicker">Probability · live</div>
             <span className="mono small muted">{trades} trades on the tape · {humans.length} in the basket</span>
           </div>
-          <Chart snap={snap} tall />
+          <PriceView snap={snap} tall chart={<Chart snap={snap} tall />} />
         </section>
         <ol className="tv-board">
           {order.map((k, rank) => (

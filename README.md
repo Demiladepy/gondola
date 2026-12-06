@@ -4,7 +4,7 @@
 
 Built on **Netlify Server** for Netlify Unwrapped (Track 1).
 
-**Play it:** [gondola-ring.netlify.app](https://gondola-ring.netlify.app) · **Watch it:** [the judge path in 52 seconds](evidence/demo/judge-path.mp4), recorded on the live site by [`scripts/record.cjs`](scripts/record.cjs) (silent).
+**Play it:** [gondola-ring.netlify.app](https://gondola-ring.netlify.app) · **Watch it:** [the judge path in 59 seconds, captioned](evidence/demo/judge-path.mp4) ([captions as text](evidence/demo/judge-path.srt)), recorded by [`scripts/record.cjs`](scripts/record.cjs).
 
 Named after the basket Mathias built under BitBalloon in 2013 ([Wade Wegner, *The 13-year story of Netlify Drop*](https://www.netlify.com/blog/thirteen-years-of-netlify-drop/)). No voting-ring detectors were harmed.
 
@@ -25,6 +25,12 @@ A live ring (**Start a ring for someone**) does all of this with real friends. T
 The recipient's link is a **gift link**, `/g#<key>`. It carries only their key, after the `#`, which browsers never send to any server, and it never names the ring. The server finds the ring from a hash of the key, and every snapshot it sends the recipient has the ring's name blanked. So the recipient can't delete the key from their link and land on the market, or open the party screen on their own phone: they never learn the ring's address. Gondola can't stop a friend forwarding the ring's own link to them.
 
 The host can **Copy my host link** (`/r/<ring>#host=<keys>`) to keep hosting from another device: a new phone, or a laptop for the party screen. The keys also ride in the fragment and are wiped from the address bar on arrival, so a lost phone doesn't strand the ring in the ideas phase.
+
+## The look
+
+The first visit opens with a four-line **how to play** card (once per browser, reopenable from **?**). Behind it, the hero is a live 3D scene in [three.js](https://threejs.org): the gondola rises on load, turns, leans toward the pointer and fires its burner when tapped, with the other ideas' balloons drifting behind. In the market, the price view is a **sky race**: every idea is a balloon and its height is its price, on guide lines at 25, 50 and 75%. A buy fires that balloon's burner; the leader glows; after the bell the winner glows gold and the rest sink. Letters and percentages are real text over the canvas, so colour is never the only cue, and **Chart** switches to the 2D line chart (the choice is remembered). The party screen uses the same race.
+
+Every model is built in code (a lathed envelope with painted gores, a wicker basket with people in it, ropes, a burner), so there are no model files to fetch. three.js loads in its own chunk only when a 3D view appears; the main bundle doesn't carry it. Without WebGL, with data saver on, on a device with two cores or fewer, or after any drawing error, Gondola shows the hand-drawn 2D art instead, and `?flat` forces it. With reduced motion the scenes draw still frames, and they stop drawing when the tab is hidden or scrolled away.
 
 ## For the real occasion
 
@@ -154,7 +160,7 @@ Browser timings are single runs and move by a few hundred ms between runs (the t
 
 **Server-side flow** ([`evidence/smoke.txt`](evidence/smoke.txt), [`evidence/live-flow.txt`](evidence/live-flow.txt)): a sample ring's market opens 36 ms after creation, and a 20-point buy in a 6-idea market moves that idea from 16.7% to 40.3%. The live-flow script runs 52 passing checks, with AI on through a mock gateway and with AI off. These cover recipient isolation, host-only actions, delete, and moderation.
 
-**Accessibility** ([`evidence/a11y.txt`](evidence/a11y.txt), [`scripts/a11y.cjs`](scripts/a11y.cjs)): axe-core 4.14 (WCAG 2 A and AA rules plus best practice) finds no violations on 11 screens: landing (desktop and phone), new ring, join gate, market, trade sheet, party screen, reveal, replay, privacy and how-it-works. The first sweep found four problems, all fixed: the price chart had no accessible name, the on-air badge and the decoy tags were below 4.5:1 contrast, and the reaction bar sat outside any landmark. The same script plays the judge path with the keyboard alone (23 Tab presses from landing to a confirmed trade), and it passes. axe catches only part of WCAG; no one has tested Gondola with a screen reader.
+**Accessibility** ([`evidence/a11y.txt`](evidence/a11y.txt), [`scripts/a11y.cjs`](scripts/a11y.cjs)): axe-core 4.14 (WCAG 2 A and AA rules plus best practice) finds no violations on 12 screens: the how-to card, landing (desktop and phone), new ring, join gate, market, trade sheet, party screen, reveal, replay, privacy and how-it-works. The first sweep found four problems, all fixed: the price chart had no accessible name, the on-air badge and the decoy tags were below 4.5:1 contrast, and the reaction bar sat outside any landmark. The same script plays the judge path with the keyboard alone (29 Tab presses from the how-to card to a confirmed trade), and it passes. axe catches only part of WCAG; no one has tested Gondola with a screen reader.
 
 **Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 44 pass.
 - **LMSR:** prices sum to 1, buys raise prices, costs stay positive, and the math stays stable at large quantities.

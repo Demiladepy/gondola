@@ -136,3 +136,19 @@
   .hero-status { right: 20px; }
   .scroll-cue { display: none; }
 }
+
+/* 3D hero: the drawn balloon holds the spot until the WebGL scene is ready, then fades out under it. */
+.hero-art { position: relative; width: 820px; height: 680px; }
+.hero-art .hero-flat { position: absolute; left: 370px; top: 60px; transition: opacity 0.9s ease; }
+.hero-art.ready .hero-flat { opacity: 0; pointer-events: none; }
+.hero-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.9s ease; cursor: pointer; }
+.hero-art.ready .hero-3d { opacity: 1; }
+.hero:has(.hero-art) .hero-balloon { top: 3vh; z-index: 0; pointer-events: none; }
+.hero:has(.hero-art) .hero-3d { pointer-events: auto; }
+.hero:has(.hero-art) .hero-copy { position: relative; z-index: 1; pointer-events: none; }
+.hero:has(.hero-art) .hero-copy > * { pointer-events: auto; }
+@media (max-width: 900px) {
+  .hero-art { width: 340px; height: 400px; }
+  .hero-art .hero-flat { left: 60px; top: 20px; }
+  .hero-art .hero-flat svg { width: 260px; height: auto; }
+}

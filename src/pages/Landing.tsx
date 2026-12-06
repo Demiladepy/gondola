@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Sky from '../components/Sky';
-import Balloon from '../components/Balloon';
+import { HeroArt } from '../components/Three';
 import { BellArt, EnvelopeArt, RingArt, PersonaScene } from '../components/Art';
 import { PERSONAS } from '../../shared/content';
 import { Link } from '../lib/router';
@@ -82,7 +82,7 @@ export default function Landing() {
           <Sky />
         </div>
         <div className="hero-balloon" style={{ transform: `translateY(${-heroShift * 0.45}px)` }}>
-          <Balloon size={380} people={6} className="bob" />
+          <HeroArt />
         </div>
         <div className="hero-copy">
           <div className="kicker rise">A taste market for gifts</div>
