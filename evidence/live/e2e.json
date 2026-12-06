@@ -1,6 +1,6 @@
 {
   "base": "https://gondola-ring.netlify.app",
-  "ranAt": "2026-12-06T14:09:20.219Z",
+  "ranAt": "2026-12-06T14:22:47.220Z",
   "checks": [
     {
       "name": "desktop: a first visit opens with the how-to card",
@@ -89,7 +89,7 @@
     {
       "name": "live: the gift link and the recipient’s screen never name the ring",
       "ok": true,
-      "detail": "perky-crumpet-gazebo"
+      "detail": "merry-meringue-funicular"
     },
     {
       "name": "live: recipient ranks 12 cards (real + decoys)",
@@ -173,17 +173,34 @@
       "detail": ""
     },
     {
+      "name": "3d: a software-rendered browser gets the 2D hero, not the 3D scene",
+      "ok": true
+    },
+    {
+      "name": "3d: with ?3d the hero scene draws",
+      "ok": true
+    },
+    {
+      "name": "3d: the sky race shows one labelled balloon per idea",
+      "ok": true,
+      "detail": "6 labels, 6 ideas"
+    },
+    {
+      "name": "3d: Chart switches to the 2D line chart",
+      "ok": true
+    },
+    {
       "name": "throttled: no console errors",
       "ok": true,
       "detail": ""
     }
   ],
   "timings": {
-    "desktop_sample_click_to_market_ms": 3377,
-    "phone_sample_click_to_market_ms": 2705,
-    "throttled_landing_cta_visible_ms": 2849,
-    "throttled_first_contentful_paint_ms": 1276,
-    "throttled_sample_click_to_market_ms": 5069,
-    "throttled_trade_tap_to_points_update_ms": 3099
+    "desktop_sample_click_to_market_ms": 1861,
+    "phone_sample_click_to_market_ms": 1441,
+    "throttled_landing_cta_visible_ms": 3157,
+    "throttled_first_contentful_paint_ms": 1544,
+    "throttled_sample_click_to_market_ms": 2851,
+    "throttled_trade_tap_to_points_update_ms": 2702
   }
 }

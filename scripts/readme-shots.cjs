@@ -28,7 +28,7 @@ const OUT = 'evidence/readme';
   await p.locator('.chart-card').screenshot({ path: `${OUT}/sky-race.jpg`, type: 'jpeg', quality: 88 });
   const u = new URL(p.url());
   const tv = await ctx.newPage();
-  await tv.goto(u.origin + u.pathname.replace(/\/$/, '') + '/tv');
+  await tv.goto(u.origin + u.pathname.replace(/\/$/, '') + '/tv?3d');
   await tv.waitForSelector('[data-testid=sky-race]');
   await tv.waitForTimeout(6000);
   await shot(tv, 'party-screen');

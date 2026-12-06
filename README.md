@@ -1,14 +1,58 @@
+<p align="center"><img src="evidence/readme/gallery.jpg" alt="Gondola: the 3D landing, a live market where every idea is a balloon, the party screen, and the sealed ranking opened at the bell" width="100%"></p>
+
 # Gondola
 
-**A live taste market for gifts.** Friends trade points on which gift idea you'll love most. Your own ranking sits in a sealed envelope the whole time. When the bell rings, the envelope opens, everyone's browser checks that it was never changed, and the winning idea becomes your gift.
+**Who knows them best? A live taste market for gifts.** Friends trade points on which gift idea someone will love most. That person's own ranking sits in a sealed envelope the whole time. When the bell rings, the envelope opens, every browser checks for itself that the answer was never changed, and the winning idea becomes the gift.
 
 Built on **Netlify Server** for Netlify Unwrapped (Track 1).
 
-**Play it:** [gondola-ring.netlify.app](https://gondola-ring.netlify.app) · **Watch it:** [the judge path in 59 seconds, captioned](evidence/demo/judge-path.mp4) ([captions as text](evidence/demo/judge-path.srt)), recorded by [`scripts/record.cjs`](scripts/record.cjs).
+**[▶ Play it](https://gondola-ring.netlify.app)** (no signup) · **[Watch it](evidence/demo/judge-path.mp4)** (61 s on the live site, captioned, [captions as text](evidence/demo/judge-path.srt)) · **[Jump to the proof](#proof-at-a-glance)**
 
-Named after the basket Mathias built under BitBalloon in 2013 ([Wade Wegner, *The 13-year story of Netlify Drop*](https://www.netlify.com/blog/thirteen-years-of-netlify-drop/)). No voting-ring detectors were harmed.
+Named after the basket Mathias built under BitBalloon in 2013 ([Wade Wegner, *The 13-year story of Netlify Drop*](https://www.netlify.com/blog/thirteen-years-of-netlify-drop/)). Everyone in the basket.
 
 ---
+
+## Why this one
+
+- **A game that didn't exist.** Gift finders guess what someone wants. Gondola asks the people who know them, makes them put points behind it, and settles the market on the truth: the recipient's own sealed ranking, with decoys mixed in. The price is the ring's collective read of a friend. The reveal is the moment everyone finds out who really knows them.
+- **It can't exist without a long-running server.** One process holds every ring's market maker, clock, bots and AI commentator in memory, and settles every trade in order over WebSockets. The [curtain panel](#the-60-second-path) shows that process live, inside the game.
+- **The fairness is checkable, not promised.** The answer is committed with a salted SHA-256 before trading opens, and every browser recomputes it at the bell. The limits of that claim are written down [below](#the-seal-honestly).
+- **It was attacked before it was shipped.** Ten holes were found and closed, from a recipient's link that leaked the market to a reconnect race that silently refused trades. [See the list](#how-we-tried-to-break-it).
+
+## Proof at a glance
+
+All measured on the live site unless marked; each row links to its record. Nothing here is estimated.
+
+| | |
+|---|---|
+| Browser checks, live deploy | **45 of 45** pass, no console errors: judge path on desktop and phone, a five-browser live ring, the 3D views ([e2e.json](evidence/live/e2e.json)) |
+| 180 WebSockets trading at once | **2,110 trades, 0 lost, 0 settled twice**, 10 dropped sockets all recovered; own ack p50 45 ms, p99 94 ms ([load-180.json](evidence/live/load-180.json)) |
+| A 1-hour bell with nobody connected | rang **1 ms** after it was due; a Scheduled Function woke the sleeping server ([long-ring.json](evidence/live/long-ring.json)) |
+| Hard kill mid-market (local) | back in 229 ms, every human trade restored ([restore-run3.txt](evidence/restore-run3.txt)) |
+| Accessibility | axe-core: **0 violations on 12 screens**; the whole judge path works by keyboard alone ([a11y.txt](evidence/a11y.txt)) |
+| Unit and flow tests | 44 unit tests, 52 server-flow checks ([unit-tests.txt](evidence/unit-tests.txt), [live-flow.txt](evidence/live-flow.txt)) |
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  subgraph Players["Every screen in a ring"]
+    H[Host]
+    G[Guests]
+    R["Recipient (gift link)"]
+    TV[Party screen]
+  end
+  subgraph S["Netlify Server: one long-running process"]
+    LMSR[Market maker per ring] --- Clock[Bell clocks] --- Bots[Labelled bots] --- AI[Commentator]
+  end
+  CDN[(Netlify CDN<br/>app + 3D chunk)] -.static.-> Players
+  Players <== "WebSocket: trades, prices,<br/>tape, reactions, bell" ==> S
+  S <--> DB[(Netlify Database<br/>rings, tape, seals)]
+  AI <--> GW[AI Gateway]
+  BK["bell-keeper<br/>(Scheduled Function, every minute)"] -- "bell due? wake it" --> S
+  BK --> DB
+  EF["ring-preview<br/>(Edge Function)"] -. "chat link previews" .-> Chat[Group chats]
+```
 
 ## The 60-second path
 
@@ -28,9 +72,13 @@ The host can **Copy my host link** (`/r/<ring>#host=<keys>`) to keep hosting fro
 
 ## The look
 
-The first visit opens with a four-line **how to play** card (once per browser, reopenable from **?**). Behind it, the hero is a live 3D scene in [three.js](https://threejs.org): the gondola rises on load, turns, leans toward the pointer and fires its burner when tapped, with the other ideas' balloons drifting behind. In the market, the price view is a **sky race**: every idea is a balloon and its height is its price, on guide lines at 25, 50 and 75%. A buy fires that balloon's burner; the leader glows; after the bell the winner glows gold and the rest sink. Letters and percentages are real text over the canvas, so colour is never the only cue, and **Chart** switches to the 2D line chart (the choice is remembered). The party screen uses the same race.
+Dusk over water, a poster-sized title, and a sky full of balloons. The first visit opens with a four-line **how to play** card (once per browser, reopenable from **?**). Behind it the hero is a full-bleed 3D scene in [three.js](https://threejs.org): the gondola rises on load, turns, leans toward the pointer and fires its burner when tapped, while the other ideas' balloons drift across the whole sky and slide under the headline's shade.
 
-Every model is built in code (a lathed envelope with painted gores, a wicker basket with people in it, ropes, a burner), so there are no model files to fetch. three.js loads in its own chunk only when a 3D view appears; the main bundle doesn't carry it. Without WebGL, with data saver on, on a device with two cores or fewer, or after any drawing error, Gondola shows the hand-drawn 2D art instead, and `?flat` forces it. With reduced motion the scenes draw still frames, and they stop drawing when the tab is hidden or scrolled away.
+In the market, the price view is a **sky race**: every idea is a balloon and **its height is its price**, against guide lines at 25, 50 and 75%. A buy fires that balloon's burner; the leader glows; after the bell the winner glows gold and the rest sink. Letters and percentages are real text over the canvas, so colour is never the only cue, and **Chart** switches to the 2D line chart (remembered). The party screen runs the same race at TV size.
+
+<p align="center"><img src="evidence/readme/sky-race.jpg" alt="The sky race: six balloons, each labelled with its letter and price, at heights matching their prices" width="520"></p>
+
+Every model is built in code (a lathed envelope with painted gores, a wicker basket with people in it, ropes, a burner with a light that warms the envelope), so there are no model files to fetch. three.js loads in its own chunk only when a 3D view appears; the main bundle doesn't carry it. The 3D runs only where it's cheap: a browser without a real GPU, data saver, a device with two cores or fewer, or any drawing error gets the hand-drawn 2D art (`?flat` forces it, `?3d` forces 3D). The scenes cap at 30 fps, stop when the tab is hidden or scrolled away, freeze while a ring is being created, and draw still frames with reduced motion.
 
 ## For the real occasion
 
@@ -74,23 +122,52 @@ Recipients are first names only. Ideas are short descriptions, never links. Ring
 
 ---
 
+## How we tried to break it
+
+Every row was found by attacking the running app or by a test that behaves like a real client, then fixed and pinned with a check.
+
+| What could go wrong | What we changed | Pinned by |
+|---|---|---|
+| The recipient's link named the ring: dropping the key, or adding `/tv`, showed them the whole market | The gift link `/g#key` keeps the key after the `#` (never sent to a server) and never names the ring; the ring is found from a hash of the key, and the recipient's snapshots blank the name | live e2e check, 2 unit tests |
+| One socket could flood the single process | A token bucket per socket (40 burst, 12/s; a hello costs 10) | 2 unit tests |
+| The host's keys lived in one browser; a lost phone stranded the ring | **Copy my host link**: keys in the fragment, wiped from the address bar on arrival | live e2e check |
+| After a reconnect, trades sent right behind hello were refused while the ring loaded from the database, and the app read that as "this ring is gone" | Messages wait for a pending hello; "say hello first" got its own code | unit test; a restart mid-market settles 91 of 91 trades; the live 180-socket run |
+| The load test didn't behave like the app (no pings, no reconnect), so it couldn't tell a dropped socket from a lost trade | It pings, reconnects and resends with the same trade id, like the app | live 180-socket run |
+| Price history dropped the start of busy markets | Thinning keeps the opening point and the bell | unit test |
+| Per-IP limits could lock out a party, or a room of judges, on one Wi-Fi | Raised to 150 sample rings an hour and 240 new sockets a minute per address; the per-socket guard does the rest | deployed |
+| Link previews were deployed but never ran | The edge route is declared in `netlify.toml` | live requests with bot and browser user agents |
+| Accessibility: the chart had no name, two contrast failures, a stray region | Fixed | axe: 0 violations on 12 screens |
+| The 3D views delayed a first click by about half a second in a browser without a GPU (WebGL drawn in software) | Software renderers get the 2D art; the 3D caps at 30 fps, freezes while a ring is being created, and starts after the market paints | e2e checks for both paths; click-to-request probe |
+
+## What it doesn't do
+
+- **Nobody has played a live ring on real phones yet** (as of 6 December). Every multi-player run is scripted.
+- **The server holds the sealed answer** (encrypted at rest) so it can settle the market. The seal proves the answer didn't change after trading opened, not that the server never looked.
+- **A friend can forward the ring's own link to the recipient.** Nothing technical stops a human leak.
+- **One instance by design** (`scale: { max: 1 }`): one market authority, no cross-instance consensus. It caps scale.
+- **A cold start** takes about 2.8 s to show prices after the server has slept; `keep-warm` covers the judging window.
+- **No screen-reader testing.** axe catches only part of WCAG.
+
 ## Measured results
 
 Every number below comes from a run recorded in [`evidence/`](evidence). Nothing is estimated.
 
 ### On the live deploy ([gondola-ring.netlify.app](https://gondola-ring.netlify.app))
 
-Netlify Server (region `cmh`) with Netlify Database and AI Gateway, run on 5 December 2026. The test client ran in a cloud sandbox whose traffic goes through an HTTPS proxy, so every time below includes that extra hop.
+Netlify Server (region `cmh`) with Netlify Database and AI Gateway. The browser run below is from 6 December 2026 on the final 3D build; the load, bell and cold-start runs are from 5 December. The test client ran in a cloud sandbox whose traffic goes through an HTTPS proxy, so every time below includes that extra hop.
 
-**Browser** ([`evidence/live/e2e.json`](evidence/live/e2e.json), screenshots in [`evidence/live/screens`](evidence/live/screens)): 37 of 37 checks pass with no console errors on the final deploy, and did in two earlier runs on the build before it ([`evidence/live/e2e-run1.json`](evidence/live/e2e-run1.json) is one). They cover the sample judge path on desktop and phone, and a live ring in five browsers: host, recipient (phone, on a gift link), guest (phone), a party screen, and a phone that picks up hosting from the host link. One earlier run, on an older build, passed every check up to the last step and then timed out after 30 seconds waiting for the throttled phone's points counter; the throttled trade is the step that varies most through the sandbox's proxy (from 1,286 ms to 5,061 ms across runs today).
+**Browser** ([`evidence/live/e2e.json`](evidence/live/e2e.json), screenshots in [`evidence/live/screens`](evidence/live/screens)): 45 of 45 checks pass with no console errors. They cover the how-to card, the sample judge path on desktop and phone, a live ring in five browsers (host, recipient on a gift link, guest, a party screen, and a phone that picks up hosting from the host link), and the 3D views: a browser without a GPU gets the 2D art, and with `?3d` the hero draws, the sky race shows one labelled balloon per idea, and **Chart** switches back to 2D.
 
-| | |
-|---|---|
-| Sample button → market on screen | desktop 1,393 ms · phone 1,276 ms |
-| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,408 ms |
-| Throttled phone: landing → **Try a sample ring** button visible | 3,188 ms |
-| Throttled phone: sample button → market on screen | 3,339 ms |
-| Throttled phone: tap **Buy** → confirm → points updated | 2,347 ms |
+| | 6 Dec (3D build) | 5 Dec (build before) |
+|---|---|---|
+| Sample button → market on screen, desktop | 1,861 ms | 1,393 ms |
+| Sample button → market on screen, phone | 1,441 ms | 1,276 ms |
+| Throttled phone (4× CPU slowdown, 150 ms RTT, 1.6 Mbps): first contentful paint | 1,544 ms | 1,408 ms |
+| Throttled phone: landing → **Try a sample ring** visible | 3,157 ms | 3,188 ms |
+| Throttled phone: sample button → market on screen | 2,851 ms | 3,339 ms |
+| Throttled phone: tap **Buy** → confirm → points updated | 2,702 ms | 2,347 ms |
+
+Single runs through the proxy; the same step moves by up to a few seconds between runs (an earlier 6 December run on the first 3D build measured 3,377 ms for the desktop row). That run led to a probe of click → request: in this GPU-less browser the 3D hero delayed the first request by 400–600 ms against about 110 ms in 2D, so software renderers now get the 2D art; after the fix both paths measured 106–221 ms locally.
 
 **A 1-hour bell with nobody watching** ([`evidence/live/long-ring.json`](evidence/live/long-ring.json), [`scripts/long-ring.ts`](scripts/long-ring.ts)): a real 1-hour ring was opened, sealed, traded and signed, then every socket was closed at 11:00 UTC and nothing touched the site for the hour. The bell was due at 12:00:25.916 UTC. The server stamped `closedAt` at 12:00:25.917, 1 ms later, so the bell-keeper had woken it on schedule. The check at 12:12, 707 seconds after the bell, found the ring already revealed with its signature intact, and landed on a fresh server instance (0 seconds of uptime): the server had gone back to sleep after the bell. One run.
 
@@ -144,7 +221,7 @@ These ran on the Netlify Server harness (`scripts/dev-server.ts`) in one contain
 - **SIGTERM** (graceful): back up with a snapshot served 232 ms after restart. Market state exact (every share count matches, max diff 0), players, holdings and points restored. A trade resent with the same id is ignored. Bots resume.
 - **SIGKILL** (hard): back up in 229 ms. Players, holdings and human trades restored. Lost 2 bot tape entries, which is at most one unflushed 1-second batch (across three runs: 0, 1 and 2).
 
-**Browser** ([`evidence/e2e.json`](evidence/e2e.json), screenshots in [`evidence/screens`](evidence/screens)): 37 of 37 checks pass, with no console errors, for:
+**Browser** ([`evidence/e2e.json`](evidence/e2e.json), screenshots in [`evidence/screens`](evidence/screens)): 45 of 45 checks pass, with no console errors, for:
 - the sample judge path on desktop (1440×900) and phone (iPhone 13 emulation);
 - the full live-ring flow with host, recipient, guest and a party screen in four separate browsers, plus a fifth that picks up hosting from the host link: the recipient's gift link and screen never name the ring, the recipient sees the card's signature count but not its words until the reveal, reactions reach the recipient and the party screen, the recipient's own reaction is marked as theirs, the gift plan and the signed card appear after the reveal (the card on the recipient's screen too, the plan never), and the replay plays through to the bell.
 
@@ -160,7 +237,7 @@ Browser timings are single runs and move by a few hundred ms between runs (the t
 
 **Server-side flow** ([`evidence/smoke.txt`](evidence/smoke.txt), [`evidence/live-flow.txt`](evidence/live-flow.txt)): a sample ring's market opens 36 ms after creation, and a 20-point buy in a 6-idea market moves that idea from 16.7% to 40.3%. The live-flow script runs 52 passing checks, with AI on through a mock gateway and with AI off. These cover recipient isolation, host-only actions, delete, and moderation.
 
-**Accessibility** ([`evidence/a11y.txt`](evidence/a11y.txt), [`scripts/a11y.cjs`](scripts/a11y.cjs)): axe-core 4.14 (WCAG 2 A and AA rules plus best practice) finds no violations on 12 screens: the how-to card, landing (desktop and phone), new ring, join gate, market, trade sheet, party screen, reveal, replay, privacy and how-it-works. The first sweep found four problems, all fixed: the price chart had no accessible name, the on-air badge and the decoy tags were below 4.5:1 contrast, and the reaction bar sat outside any landmark. The same script plays the judge path with the keyboard alone (29 Tab presses from the how-to card to a confirmed trade), and it passes. axe catches only part of WCAG; no one has tested Gondola with a screen reader.
+**Accessibility** ([`evidence/a11y.txt`](evidence/a11y.txt), [`scripts/a11y.cjs`](scripts/a11y.cjs)): axe-core 4.14 (WCAG 2 A and AA rules plus best practice) finds no violations on 12 screens of the live site (6 December): the how-to card, landing (desktop and phone), new ring, join gate, market, trade sheet, party screen, reveal, replay, privacy and how-it-works. The first sweep found four problems, all fixed: the price chart had no accessible name, the on-air badge and the decoy tags were below 4.5:1 contrast, and the reaction bar sat outside any landmark. The same script plays the judge path with the keyboard alone (28 Tab presses from the how-to card to a confirmed trade), and it passes. The sweep's browser has no GPU, so it audits the 2D views; in 3D the canvas is hidden from assistive tech, and the sky race carries a text summary of every price. axe catches only part of WCAG; no one has tested Gondola with a screen reader.
 
 **Unit tests** ([`evidence/unit-tests.txt`](evidence/unit-tests.txt)): 44 pass.
 - **LMSR:** prices sum to 1, buys raise prices, costs stay positive, and the math stays stable at large quantities.
@@ -243,6 +320,7 @@ netlify/functions/          bell-keeper (long rings) and keep-warm schedules
 server/                     hub (process), ring (game + market authority), store, vault, AI
 shared/                     LMSR, seal, protocol, moderation, content, config
 src/                        React client: landing, market, bell, reveal, curtain, phases
+src/three/                  3D scenes (three.js, lazy): balloon models, hero, sky race
 scripts/                    local harness, smoke / restore / live-flow / e2e / load / long-ring tests
 evidence/                   recorded results and screenshots
 ```
