@@ -23,7 +23,7 @@
 
 == phone landing
 
-== keyboard only (29 Tab presses)
+== keyboard only (30 Tab presses)
 PASS  the how-to card opens with its button focused
 PASS  Tab stays inside the how-to card
 PASS  tab back to its Try a sample ring button
@@ -33,4 +33,4 @@ PASS  tab to a Buy button
 PASS  tab to Confirm
 PASS  points changed
 
-axe-core 4.14.1, 2026-12-06T13:32:18.955Z
+axe-core 4.14.1, 2026-12-06T14:12:58.152Z

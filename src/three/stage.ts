@@ -10,6 +10,8 @@ export interface Stage {
   renderer: WebGLRenderer;
   /** Draw one frame now (used when motion is reduced and the loop is off). */
   draw(): void;
+  /** Stop drawing (e.g. while the page is busy loading what comes next). */
+  pause(on: boolean): void;
   dispose(): void;
 }
 
@@ -43,7 +45,7 @@ export function makeStage(
     if (r.width === w && r.height === h) return;
     w = Math.max(1, r.width);
     h = Math.max(1, r.height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -55,8 +57,15 @@ export function makeStage(
   let raf = 0;
   let last = performance.now();
   const start = last;
+  let paused = false;
   const frame = (now: number) => {
     raf = 0;
+    if (paused) return;
+    // 30 frames a second is plenty for drifting balloons, and halves the cost on slow or GPU-less devices.
+    if (!still && now - last < 31) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     resize();
@@ -86,6 +95,11 @@ export function makeStage(
     camera,
     renderer,
     draw: kick,
+    pause(on) {
+      paused = on;
+      if (on) cancelAnimationFrame(raf), (raf = 0);
+      else kick();
+    },
     dispose() {
       cancelAnimationFrame(raf);
       io.disconnect();

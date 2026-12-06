@@ -1,7 +1,11 @@
 {
   "base": "https://gondola-ring.netlify.app",
-  "ranAt": "2026-12-05T23:48:46.321Z",
+  "ranAt": "2026-12-06T14:09:20.219Z",
   "checks": [
+    {
+      "name": "desktop: a first visit opens with the how-to card",
+      "ok": true
+    },
     {
       "name": "desktop: persona clues shown",
       "ok": true
@@ -35,6 +39,10 @@
       "name": "desktop: no console errors",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "phone: a first visit opens with the how-to card",
+      "ok": true
     },
     {
       "name": "phone: persona clues shown",
@@ -75,9 +83,13 @@
       "ok": true
     },
     {
+      "name": "live: the recipient is greeted with their own how-to card",
+      "ok": true
+    },
+    {
       "name": "live: the gift link and the recipient’s screen never name the ring",
       "ok": true,
-      "detail": "whimsical-pancake-pier"
+      "detail": "perky-crumpet-gazebo"
     },
     {
       "name": "live: recipient ranks 12 cards (real + decoys)",
@@ -86,6 +98,10 @@
     },
     {
       "name": "live: recipient sees no market",
+      "ok": true
+    },
+    {
+      "name": "live: a friend on the ring link gets the how-to card before the join box",
       "ok": true
     },
     {
@@ -163,11 +179,11 @@
     }
   ],
   "timings": {
-    "desktop_sample_click_to_market_ms": 1393,
-    "phone_sample_click_to_market_ms": 1276,
-    "throttled_landing_cta_visible_ms": 3188,
-    "throttled_first_contentful_paint_ms": 1408,
-    "throttled_sample_click_to_market_ms": 3339,
-    "throttled_trade_tap_to_points_update_ms": 2347
+    "desktop_sample_click_to_market_ms": 3377,
+    "phone_sample_click_to_market_ms": 2705,
+    "throttled_landing_cta_visible_ms": 2849,
+    "throttled_first_contentful_paint_ms": 1276,
+    "throttled_sample_click_to_market_ms": 5069,
+    "throttled_trade_tap_to_points_update_ms": 3099
   }
 }

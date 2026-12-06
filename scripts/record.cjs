@@ -30,7 +30,8 @@ const SITE = process.env.SITE || 'gondola-ring.netlify.app';
   };
   const beat = (ms) => p.waitForTimeout(ms);
 
-  await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  // ?3d: this headless browser renders WebGL in software, which Gondola would otherwise answer with the 2D art.
+  await p.goto(BASE + '/?3d', { waitUntil: 'domcontentloaded' });
   cap('Gondola: friends trade points on what someone will love.\nA sealed ranking decides. Points, never money.');
   await p.waitForSelector('[data-testid=howto]');
   await beat(3200);

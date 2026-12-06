@@ -204,6 +204,30 @@ async function liveRing(browser) {
   for (const [n, p] of [['host', host], ['recipient', rc], ['guest', guest], ['party screen', tv]]) check(`live: no console errors (${n})`, p.errors.length === 0, p.errors.join(' | '));
 }
 
+// The 3D views: a browser rendering WebGL in software (this headless one) gets the 2D art; ?3d still draws the scene.
+async function threeD(browser) {
+  const p = await page(browser, { viewport: { width: 1440, height: 900 } }, { howto: false });
+  await p.goto(BASE + '/');
+  await p.waitForSelector('[data-testid=try-sample]');
+  await p.waitForTimeout(1200);
+  check('3d: a software-rendered browser gets the 2D hero, not the 3D scene', (await p.locator('[data-testid=hero-3d]').count()) === 0 && (await p.locator('.hero-balloon svg').count()) > 0);
+  await p.goto(BASE + '/?3d');
+  await p.waitForSelector('[data-testid=hero-3d]', { timeout: 15000 });
+  await p.waitForSelector('.hero-art.ready', { timeout: 15000 });
+  check('3d: with ?3d the hero scene draws', true);
+  await p.click('[data-testid=try-sample]');
+  await p.fill('[data-testid=handle]', 'Owen');
+  await p.click('[data-testid=join]');
+  await p.waitForSelector('[data-testid=sky-race] canvas', { timeout: 20000 });
+  await p.waitForTimeout(1500);
+  const labels = await p.locator('.sky-label').count();
+  const ideas = await p.locator('.idea').count();
+  check('3d: the sky race shows one labelled balloon per idea', labels > 0 && labels === ideas, `${labels} labels, ${ideas} ideas`);
+  await p.click('[data-testid=view-chart]');
+  check('3d: Chart switches to the 2D line chart', (await p.locator('.chart svg').count()) > 0 && (await p.locator('[data-testid=sky-race]').count()) === 0);
+  await p.context().close();
+}
+
 async function throttled(browser) {
   // Mid-range phone on a slow connection: 4x CPU slowdown, 150 ms RTT, 1.6 Mbps down.
   const p = await page(browser, { ...devices['Pixel 7'] }, { howto: false });
@@ -241,6 +265,7 @@ async function throttled(browser) {
     await judgePath(browser, 'desktop', { viewport: { width: 1440, height: 900 } });
     await judgePath(browser, 'phone', { ...devices['iPhone 13'] });
     await liveRing(browser);
+    await threeD(browser);
     await throttled(browser);
   } catch (e) {
     check('run completed', false, e.message.split('\n')[0]);

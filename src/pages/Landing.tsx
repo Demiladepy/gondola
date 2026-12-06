@@ -82,7 +82,7 @@ export default function Landing() {
           <Sky />
         </div>
         <div className="hero-balloon" style={{ transform: `translateY(${-heroShift * 0.45}px)` }}>
-          <HeroArt />
+          <HeroArt paused={!!busy} />
         </div>
         <div className="hero-copy">
           <div className="kicker rise">A taste market for gifts</div>

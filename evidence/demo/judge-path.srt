@@ -1,56 +1,56 @@
 1
-00:00:00,047 --> 00:00:03,946
+00:00:00,403 --> 00:00:04,360
 Gondola: friends trade points on what someone will love.
 A sealed ranking decides. Points, never money.
 
 2
-00:00:03,996 --> 00:00:06,592
+00:00:04,410 --> 00:00:06,982
 A first visit opens with a 20-second how-to.
 
 3
-00:00:06,642 --> 00:00:12,851
+00:00:07,032 --> 00:00:13,276
 The whole game on one screen. The balloons are live 3D (three.js).
 
 4
-00:00:12,901 --> 00:00:16,749
+00:00:13,326 --> 00:00:18,013
 Try the sample ring: a fictional recipient, labelled bots, no signup.
 
 5
-00:00:16,799 --> 00:00:21,251
+00:00:18,063 --> 00:00:22,514
 Every idea is a balloon. Its height is its price,
 updated live over WebSockets on Netlify Server.
 
 6
-00:00:21,301 --> 00:00:22,939
+00:00:22,564 --> 00:00:24,295
 Spend points on the idea you think is their #1.
 
 7
-00:00:22,989 --> 00:00:30,333
-Your trade lands in milliseconds. The burner fires and the balloon climbs.
+00:00:24,345 --> 00:00:31,616
+Your trade lands in milliseconds, and every screen in the ring moves.
 
 8
-00:00:30,383 --> 00:00:35,533
+00:00:31,666 --> 00:00:36,884
 Behind the curtain: one Netlify Server process holds the market,
 every socket and the AI loops. This panel shows it live.
 
 9
-00:00:35,583 --> 00:00:40,116
+00:00:36,934 --> 00:00:41,493
 The bell ends trading.
 
 10
-00:00:40,166 --> 00:00:46,617
+00:00:41,543 --> 00:00:47,995
 The envelope opens: the recipient’s sealed ranking.
 Your browser re-checks the salted seal itself.
 
 11
-00:00:46,667 --> 00:00:51,658
+00:00:48,045 --> 00:00:53,010
 Their top real idea becomes the gift.
 Scores go to whoever read them best.
 
 12
-00:00:51,708 --> 00:00:56,177
+00:00:53,060 --> 00:00:57,523
 Then a gift plan, a plan B, and a card your friends signed.
 
 13
-00:00:56,227 --> 00:00:58,679
+00:00:57,573 --> 00:01:00,023
 Play it: gondola-ring.netlify.app

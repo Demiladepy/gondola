@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import type { RingSnapshot } from '../../shared/protocol';
 import Balloon from './Balloon';
 
@@ -9,11 +9,19 @@ import Balloon from './Balloon';
 const HeroScene = lazy(() => import('../three/HeroScene'));
 const SkyRace = lazy(() => import('../three/SkyRace'));
 
-/** True when this browser can draw WebGL at all. */
+/**
+ * True when this browser can draw WebGL on a real GPU. A software renderer (SwiftShader, llvmpipe: no GPU, or a
+ * blocklisted one) draws every frame on the CPU and makes the page itself slow to respond, so it gets the 2D art.
+ */
 function canWebGL() {
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
+    if (!gl) return false;
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return !/swiftshader|llvmpipe|software|basic render/i.test(renderer);
   } catch {
     return false;
   }
@@ -27,7 +35,11 @@ function lowPower() {
 
 let can3d: boolean | null = null;
 export function use3D() {
-  if (can3d === null) can3d = typeof window !== 'undefined' && canWebGL() && !lowPower() && !/[?&]flat\b/.test(location.search);
+  if (can3d === null) {
+    const q = typeof location !== 'undefined' ? location.search : '';
+    // ?3d forces the 3D views (the recorder's headless browser has no GPU); ?flat forces the 2D art.
+    can3d = typeof window !== 'undefined' && !/[?&]flat\b/.test(q) && (/[?&]3d\b/.test(q) || (canWebGL() && !lowPower()));
+  }
   return can3d;
 }
 
@@ -41,7 +53,8 @@ class Fallback extends Component<{ fallback: ReactNode; children: ReactNode }, {
   }
 }
 
-export function HeroArt() {
+/** `paused` freezes the scene while the page is busy (creating a ring), so the 3D never slows what comes next. */
+export function HeroArt({ paused = false }: { paused?: boolean }) {
   const three = use3D();
   const [ready, setReady] = useState(false);
   const flat = <Balloon size={380} people={6} className="bob" />;
@@ -51,7 +64,7 @@ export function HeroArt() {
       <div className="hero-flat">{flat}</div>
       <Fallback fallback={null}>
         <Suspense fallback={null}>
-          <HeroScene onReady={() => setReady(true)} />
+          <HeroScene onReady={() => setReady(true)} paused={paused} />
         </Suspense>
       </Fallback>
     </div>
@@ -70,6 +83,18 @@ export function PriceView({ snap, tall = false, chart }: { snap: RingSnapshot; t
       return 'sky';
     }
   });
+  // Start WebGL only once the browser is idle, so the market's own cards and buttons always paint first.
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    if (!three) return;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setIdle(true), { timeout: 900 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = setTimeout(() => setIdle(true), 300);
+    return () => clearTimeout(t);
+  }, [three]);
   if (!three) return <>{chart}</>;
   const pick = (v: 'sky' | 'chart') => {
     setView(v);
@@ -85,7 +110,9 @@ export function PriceView({ snap, tall = false, chart }: { snap: RingSnapshot; t
         <button className={`chip${view === 'sky' ? ' on' : ''}`} aria-pressed={view === 'sky'} onClick={() => pick('sky')} data-testid="view-sky">Sky</button>
         <button className={`chip${view === 'chart' ? ' on' : ''}`} aria-pressed={view === 'chart'} onClick={() => pick('chart')} data-testid="view-chart">Chart</button>
       </div>
-      {view === 'sky' ? (
+      {view === 'sky' && !idle ? (
+        <div className={`sky-race sky-loading${tall ? ' tall' : ''}`} aria-hidden="true" />
+      ) : view === 'sky' ? (
         <Fallback fallback={chart}>
           <Suspense fallback={<div className={`sky-race sky-loading${tall ? ' tall' : ''}`} aria-hidden="true" />}>
             <SkyRace snap={snap} tall={tall} />

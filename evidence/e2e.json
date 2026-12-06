@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:8888",
-  "ranAt": "2026-12-06T13:39:06.831Z",
+  "ranAt": "2026-12-06T14:19:25.660Z",
   "checks": [
     {
       "name": "desktop: a first visit opens with the how-to card",
@@ -89,7 +89,7 @@
     {
       "name": "live: the gift link and the recipient’s screen never name the ring",
       "ok": true,
-      "detail": "plucky-zucchini-pier"
+      "detail": "mellow-quokka-funicular"
     },
     {
       "name": "live: recipient ranks 12 cards (real + decoys)",
@@ -173,17 +173,34 @@
       "detail": ""
     },
     {
+      "name": "3d: a software-rendered browser gets the 2D hero, not the 3D scene",
+      "ok": true
+    },
+    {
+      "name": "3d: with ?3d the hero scene draws",
+      "ok": true
+    },
+    {
+      "name": "3d: the sky race shows one labelled balloon per idea",
+      "ok": true,
+      "detail": "6 labels, 6 ideas"
+    },
+    {
+      "name": "3d: Chart switches to the 2D line chart",
+      "ok": true
+    },
+    {
       "name": "throttled: no console errors",
       "ok": true,
       "detail": ""
     }
   ],
   "timings": {
-    "desktop_sample_click_to_market_ms": 2242,
-    "phone_sample_click_to_market_ms": 1476,
-    "throttled_landing_cta_visible_ms": 4084,
-    "throttled_first_contentful_paint_ms": 1824,
-    "throttled_sample_click_to_market_ms": 2985,
-    "throttled_trade_tap_to_points_update_ms": 2666
+    "desktop_sample_click_to_market_ms": 1022,
+    "phone_sample_click_to_market_ms": 940,
+    "throttled_landing_cta_visible_ms": 4378,
+    "throttled_first_contentful_paint_ms": 1880,
+    "throttled_sample_click_to_market_ms": 3161,
+    "throttled_trade_tap_to_points_update_ms": 1817
   }
 }
