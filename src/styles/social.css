@@ -88,14 +88,14 @@
 .tv-market { display: grid; gap: 22px; }
 .tv-chart { padding: 16px 18px; }
 .tv-chart .chart svg { height: 34vh; }
-.tv-board { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.tv-board li { display: grid; grid-template-columns: 58px minmax(0, 1.3fr) minmax(0, 1fr) 140px; align-items: center; gap: 18px; padding: 10px 16px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); transition: transform 0.4s var(--ease); }
+.tv-board { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(6px, 1vh, 10px); }
+.tv-board li { display: grid; grid-template-columns: 58px minmax(0, 1.3fr) minmax(0, 1fr) 140px; align-items: center; gap: 18px; padding: clamp(4px, 0.8vh, 10px) 16px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); transition: transform 0.4s var(--ease); }
 .tv-board li.lead { border-color: var(--c); box-shadow: 0 0 40px -8px var(--c); transform: scale(1.015); }
-.tv-board .letter { width: 52px; height: 52px; font-size: 32px; }
+.tv-board .letter { width: clamp(40px, 5.4vh, 52px); height: clamp(40px, 5.4vh, 52px); font-size: clamp(24px, 3.4vh, 32px); }
 .tv-title { font-size: clamp(18px, 1.6vw, 28px); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tv-bar { height: 16px; border-radius: 999px; background: rgba(255,244,227,0.08); overflow: hidden; }
 .tv-bar i { display: block; height: 100%; background: var(--c); border-radius: inherit; transition: width 0.5s var(--ease); }
-.tv-pct { font-size: clamp(34px, 3.4vw, 60px); text-align: right; color: var(--c); }
+.tv-pct { font-size: clamp(30px, min(3.4vw, 5.6vh), 60px); line-height: 1; text-align: right; color: var(--c); }
 .tv-side { display: grid; gap: 16px; }
 .tv-join { padding: 14px; display: flex; gap: 14px; align-items: center; }
 .tv-qr { flex: none; border-radius: 14px; overflow: hidden; }

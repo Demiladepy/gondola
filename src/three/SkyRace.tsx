@@ -40,7 +40,7 @@ export default function SkyRace({ snap, tall = false }: { snap: RingSnapshot; ta
 
     // Altitude guides at 25 / 50 / 75%.
     const guide: number[] = [];
-    for (const g of [0.25, 0.5, 0.75]) guide.push(-9, alt(g), -1.2, 9, alt(g), -1.2);
+    for (const g of [0.25, 0.5, 0.75]) guide.push(-30, alt(g), -1.2, 30, alt(g), -1.2);
     const guideGeo = new BufferGeometry();
     guideGeo.setAttribute('position', new Float32BufferAttribute(guide, 3));
     const guideMat = new LineBasicMaterial({ color: '#fff4e3', transparent: true, opacity: 0.1 });
@@ -54,7 +54,7 @@ export default function SkyRace({ snap, tall = false }: { snap: RingSnapshot; ta
         const n = racers.size || 1;
         // Fit the row of balloons to the width.
         const view = 2 * Math.tan((30 * Math.PI) / 360) * 13.2 * (w / h);
-        const spread = n > 1 ? Math.max(1.2, Math.min(2.2, (view - 3.8) / (n - 1))) : 0;
+        const spread = n > 1 ? Math.max(1.2, Math.min(tall ? 3.2 : 2.2, (view - 3.8) / (n - 1))) : 0;
         const width = spread * (n - 1);
         const dist = Math.max(13.2, (width + 3.8) / (2 * Math.tan((30 * Math.PI) / 360) * (w / h)));
         stage.camera.position.set(0, 0.45, dist);
@@ -100,7 +100,7 @@ export default function SkyRace({ snap, tall = false }: { snap: RingSnapshot; ta
         const c = ideaColor(k);
         if (!r) {
           const rig = makeBalloon([c, '#fff4e3', c, '#2a0a3a'], { people: 2, light: s.ideas.length <= 6 });
-          rig.group.scale.setScalar(0.62);
+          rig.group.scale.setScalar(tall ? 0.78 : 0.62);
           stage.scene.add(rig.group);
           const label = document.createElement('div');
           label.className = 'sky-label';

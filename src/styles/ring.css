@@ -320,5 +320,5 @@
 .sky-label.sunk { opacity: 0.55; }
 .sky-axis { position: absolute; left: 8px; top: 0; bottom: 0; pointer-events: none; }
 .sky-axis i { position: absolute; left: 0; transform: translateY(-50%); font-style: normal; font-size: 10px; color: rgba(255, 244, 227, 0.45); }
-.tv-chart .sky-race { height: 36vh; }
+.tv-chart .sky-race { height: 31vh; }
 @media (max-width: 640px) { .sky-race { height: 220px; } .sky-label { font-size: 11px; padding: 1px 6px; } }

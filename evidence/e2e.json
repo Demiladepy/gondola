@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:8888",
-  "ranAt": "2026-12-06T13:29:10.572Z",
+  "ranAt": "2026-12-06T13:39:06.831Z",
   "checks": [
     {
       "name": "desktop: a first visit opens with the how-to card",
@@ -89,7 +89,7 @@
     {
       "name": "live: the gift link and the recipient’s screen never name the ring",
       "ok": true,
-      "detail": "nimble-yodel-planetarium"
+      "detail": "plucky-zucchini-pier"
     },
     {
       "name": "live: recipient ranks 12 cards (real + decoys)",
@@ -179,11 +179,11 @@
     }
   ],
   "timings": {
-    "desktop_sample_click_to_market_ms": 2668,
-    "phone_sample_click_to_market_ms": 1596,
-    "throttled_landing_cta_visible_ms": 3926,
-    "throttled_first_contentful_paint_ms": 1828,
-    "throttled_sample_click_to_market_ms": 3666,
-    "throttled_trade_tap_to_points_update_ms": 1917
+    "desktop_sample_click_to_market_ms": 2242,
+    "phone_sample_click_to_market_ms": 1476,
+    "throttled_landing_cta_visible_ms": 4084,
+    "throttled_first_contentful_paint_ms": 1824,
+    "throttled_sample_click_to_market_ms": 2985,
+    "throttled_trade_tap_to_points_update_ms": 2666
   }
 }
