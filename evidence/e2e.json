@@ -1,7 +1,11 @@
 {
   "base": "http://localhost:8888",
-  "ranAt": "2026-12-05T23:41:00.538Z",
+  "ranAt": "2026-12-06T13:18:54.186Z",
   "checks": [
+    {
+      "name": "desktop: a first visit opens with the how-to card",
+      "ok": true
+    },
     {
       "name": "desktop: persona clues shown",
       "ok": true
@@ -35,6 +39,10 @@
       "name": "desktop: no console errors",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "phone: a first visit opens with the how-to card",
+      "ok": true
     },
     {
       "name": "phone: persona clues shown",
@@ -75,9 +83,13 @@
       "ok": true
     },
     {
+      "name": "live: the recipient is greeted with their own how-to card",
+      "ok": true
+    },
+    {
       "name": "live: the gift link and the recipient’s screen never name the ring",
       "ok": true,
-      "detail": "frothy-walrus-observatory"
+      "detail": "bouncy-pickle-funicular"
     },
     {
       "name": "live: recipient ranks 12 cards (real + decoys)",
@@ -86,6 +98,10 @@
     },
     {
       "name": "live: recipient sees no market",
+      "ok": true
+    },
+    {
+      "name": "live: a friend on the ring link gets the how-to card before the join box",
       "ok": true
     },
     {
@@ -163,11 +179,11 @@
     }
   ],
   "timings": {
-    "desktop_sample_click_to_market_ms": 1049,
-    "phone_sample_click_to_market_ms": 883,
-    "throttled_landing_cta_visible_ms": 3744,
-    "throttled_first_contentful_paint_ms": 1804,
-    "throttled_sample_click_to_market_ms": 2763,
-    "throttled_trade_tap_to_points_update_ms": 1928
+    "desktop_sample_click_to_market_ms": 882,
+    "phone_sample_click_to_market_ms": 1027,
+    "throttled_landing_cta_visible_ms": 3923,
+    "throttled_first_contentful_paint_ms": 1600,
+    "throttled_sample_click_to_market_ms": 3221,
+    "throttled_trade_tap_to_points_update_ms": 1799
   }
 }
