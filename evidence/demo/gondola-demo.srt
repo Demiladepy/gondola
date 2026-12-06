@@ -1,0 +1,82 @@
+1
+00:00:00,000 --> 00:00:03,550
+This gift was picked by friends trading points.
+Here is how, and the proof.
+
+2
+00:00:05,800 --> 00:00:07,150
+Gondola: a live party game for choosing a gift.
+
+3
+00:00:07,200 --> 00:00:11,750
+Friends add ideas. The recipient secretly ranks them.
+Everyone trades points on their #1.
+
+4
+00:00:11,800 --> 00:00:13,150
+Try the sample ring: labelled bots, no signup.
+
+5
+00:00:13,200 --> 00:00:16,350
+Pick a name and you are in the basket.
+
+6
+00:00:16,400 --> 00:00:17,950
+The market is live.
+
+7
+00:00:18,000 --> 00:00:22,350
+Before anyone trades, the ranking is sealed.
+Its fingerprint: 07112b…4f45f2
+
+8
+00:00:22,400 --> 00:00:25,750
+Every idea is a balloon. Its height is its price.
+
+9
+00:00:25,800 --> 00:00:28,150
+Rachel backs a long shot: idea E, at 6%.
+
+10
+00:00:28,200 --> 00:00:31,150
+All in: 100 points. The sheet shows the move before you buy.
+
+11
+00:00:31,200 --> 00:00:36,750
+Rachel's trade lifts idea E: 5.0% → 82.1%.
+Every screen moves, and the labelled bots trade back.
+
+12
+00:00:36,800 --> 00:00:40,750
+Behind the curtain: one Netlify Server process
+holds the market and every live socket.
+
+13
+00:00:40,800 --> 00:00:44,350
+Ring the bell. Trading stops.
+
+14
+00:00:44,400 --> 00:00:48,750
+The envelope opens: the recipient's sealed ranking.
+
+15
+00:00:48,800 --> 00:00:51,350
+Your browser re-checks the seal itself.
+Verified: 07112bdc…504f45f2
+
+16
+00:00:51,400 --> 00:00:54,350
+Their real #1 becomes the gift: Learn-to-sail weekend.
+
+17
+00:00:54,400 --> 00:00:59,150
+Same fingerprint as before trading.
+Nobody could peek at it, or change it.
+
+18
+00:00:59,200 --> 00:01:02,550
+Start a ring for someone you love.
+
+19
+00:01:02,600 --> 00:01:06,200
+Play it now: gondola-ring.netlify.app

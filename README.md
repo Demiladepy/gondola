@@ -6,7 +6,7 @@
 
 Built on **Netlify Server** for Netlify Unwrapped (Track 1).
 
-**[▶ Play it](https://gondola-ring.netlify.app)** (no signup) · **[Watch it](evidence/demo/judge-path.mp4)** (61 s on the live site, captioned, [captions as text](evidence/demo/judge-path.srt)) · **[Jump to the proof](#proof-at-a-glance)**
+**[▶ Play it](https://gondola-ring.netlify.app)** (no signup) · **[Watch it](evidence/demo/gondola-demo.mp4)** (66 s, sound on: one run on the live site, [how it was made](#the-video)) · **[Jump to the proof](#proof-at-a-glance)**
 
 Named after the basket Mathias built under BitBalloon in 2013 ([Wade Wegner, *The 13-year story of Netlify Drop*](https://www.netlify.com/blog/thirteen-years-of-netlify-drop/)). Everyone in the basket.
 
@@ -69,6 +69,17 @@ A live ring (**Start a ring for someone**) does all of this with real friends. T
 The recipient's link is a **gift link**, `/g#<key>`. It carries only their key, after the `#`, which browsers never send to any server, and it never names the ring. The server finds the ring from a hash of the key, and every snapshot it sends the recipient has the ring's name blanked. So the recipient can't delete the key from their link and land on the market, or open the party screen on their own phone: they never learn the ring's address. Gondola can't stop a friend forwarding the ring's own link to them.
 
 The host can **Copy my host link** (`/r/<ring>#host=<keys>`) to keep hosting from another device: a new phone, or a laptop for the party screen. The keys also ride in the fragment and are wiped from the address bar on arrival, so a lost phone doesn't strand the ring in the ideas phase.
+
+### The video
+
+<p align="center"><a href="evidence/demo/gondola-demo.mp4"><img src="evidence/demo/poster.jpg" alt="The demo video: the result first, a gift found and verified, then how the ring got there" width="720"></a></p>
+
+One task, one proof: **the answer is sealed before anyone trades, and the same fingerprint is verified at the bell.** It opens on the result, then shows the seal, one trade moving two browsers at once, the curtain, the bell, the browser's own check and the matching fingerprint, and ends on **Start a ring for someone**.
+
+- **One unbroken run of the live site**, captured frame by frame ([capture.cjs](scripts/demo/capture.cjs)). The edit ([compose.py](scripts/demo/compose.py)) only picks frames, zooms, cuts and holds; it adds no picture the product didn't paint.
+- **Captions quote the screen.** The fingerprints, prices and gift in the captions are read from the page during the run, not typed in. When the labelled bots trade back after Rachel's buy, the caption says so.
+- **Captions sit in a band under the picture**, never over the interface, sized to read in a phone's feed with the sound off ([as text](evidence/demo/gondola-demo.srt)).
+- **Sound on:** a quiet music bed, a cue for each action (typing, the burner as the balloon climbs, the trade chime, the stamp), and the **Gondola bell** as the signature: two strikes a fifth apart that open the video, end trading on screen with a hush, and close it. All synthesized in code; no samples.
 
 ## The look
 
@@ -322,11 +333,12 @@ shared/                     LMSR, seal, protocol, moderation, content, config
 src/                        React client: landing, market, bell, reveal, curtain, phases
 src/three/                  3D scenes (three.js, lazy): balloon models, hero, sky race
 scripts/                    local harness, smoke / restore / live-flow / e2e / load / long-ring tests
+scripts/demo/               the demo video: capture (Playwright) and edit (Python, ffmpeg)
 evidence/                   recorded results and screenshots
 ```
 
 ## Credits
 
 - Fonts: Anton and Geist / Geist Mono (SIL Open Font License), self-hosted.
-- Every sound is synthesized in the browser with WebAudio, including the bell.
+- Every sound is synthesized in the browser with WebAudio, including the bell. The video's soundtrack is synthesized the same way, in [compose.py](scripts/demo/compose.py).
 - Idea colours use the Okabe-Ito palette, always shown with a letter.
