@@ -14,6 +14,7 @@ import Reveal, { BellOverlay } from './Reveal';
 import { bell, unlockAudio } from '../lib/sound';
 import Sky from '../components/Sky';
 import { ReactionBar, ReactionLayer } from '../components/Social';
+import { HowTo, HowToButton, useHowTo } from '../components/HowTo';
 
 const SUGGESTED = ['Ace', 'Rookie', 'Skipper', 'Wildcard', 'Coach', 'Ringleader', 'Underdog', 'Hotshot'];
 
@@ -84,6 +85,11 @@ export default function RingPage({ ringId, giftToken }: { ringId: string; giftTo
     document.title = snap ? `Gondola · ${snap.recipient}${snap.id ? ` · ${snap.id}` : ''}` : 'Gondola';
   }, [snap?.recipient, snap?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // First visit to a live ring: a friend gets the guest card, the recipient gets theirs. Sample rings were
+  // explained on the landing page.
+  const howKind = snap?.you.isRecipient && !snap.isSample ? 'recipient' : 'guest';
+  const [howOpen, setHowOpen] = useHowTo(howKind, !!snap && !snap.isSample && !snap.you.isHost);
+
   if (!ready) return null;
   if (conn === 'gone' && !snap) {
     return (
@@ -139,6 +145,7 @@ export default function RingPage({ ringId, giftToken }: { ringId: string; giftTo
               Party screen
             </a>
           )}
+          <HowToButton onClick={() => setHowOpen(true)} />
           <button className={`btn btn-sm ${curtainOpen ? 'on' : ''}`} aria-pressed={curtainOpen} onClick={() => setCurtainOpen((x) => !x)} data-testid="curtain">
             Behind the curtain
           </button>
@@ -153,7 +160,8 @@ export default function RingPage({ ringId, giftToken }: { ringId: string; giftTo
       {curtainOpen && (
         <Curtain stats={ring.curtain} snap={snap} onClose={() => setCurtainOpen(false)} latency={ring.latency} firstConnectMs={ring.firstConnectMs} />
       )}
-      {needsJoin && <JoinGate recipient={snap.recipient} onJoin={(h) => ring.send({ t: 'join', handle: h })} onWatch={() => setWatching(true)} />}
+      <HowTo kind={howKind} name={snap.recipient} open={howOpen} onClose={() => setHowOpen(false)} />
+      {needsJoin && !howOpen && <JoinGate recipient={snap.recipient} onJoin={(h) => ring.send({ t: 'join', handle: h })} onWatch={() => setWatching(true)} />}
 
       {snap.you.isHost && !snap.isSample && (
         <div className="host-foot">

@@ -1,11 +1,11 @@
 import type { Config } from '@netlify/functions';
 
 /**
- * Keep-warm during the judging window (Dec 8 to 17, 2026).
+ * Keep-warm from the friends-and-family playtest (Dec 6) through judging (to Dec 17, 2026).
  * A server instance stops after 5 minutes without requests, so we ping /api/health every 4 minutes.
  * Outside the window it returns immediately. Set GONDOLA_KEEPWARM=off to disable, =always to force.
  */
-const WINDOW_START = Date.parse('2026-12-08T00:00:00Z');
+const WINDOW_START = Date.parse('2026-12-06T00:00:00Z');
 const WINDOW_END = Date.parse('2026-12-18T00:00:00Z');
 
 export default async () => {

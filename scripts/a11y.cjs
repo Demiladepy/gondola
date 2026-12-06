@@ -16,7 +16,8 @@ async function audit(p, name) {
   const PROXY = process.env.HTTPS_PROXY || process.env.https_proxy;
   const b = await chromium.launch(PROXY && !BASE.includes('localhost') ? { proxy: { server: PROXY } } : {});
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
-  await p.goto(BASE + '/'); await p.waitForSelector('[data-testid=try-sample]'); await p.waitForTimeout(1500); await audit(p, 'landing');
+  await p.goto(BASE + '/'); await p.waitForSelector('[data-testid=howto]'); await p.waitForTimeout(1500); await audit(p, 'how-to card');
+  await p.click('[data-testid=howto-close]', { force: true }); await p.waitForTimeout(800); await audit(p, 'landing');
   await p.goto(BASE + '/new'); await p.waitForTimeout(1000); await audit(p, 'new');
   await p.goto(BASE + '/'); await p.click('[data-testid=try-sample]'); await p.waitForSelector('[data-testid=handle]'); await audit(p, 'join gate');
   await p.fill('[data-testid=handle]', 'Axe'); await p.click('[data-testid=join]'); await p.waitForSelector('.idea .buy'); await p.waitForTimeout(1500); await audit(p, 'market');
@@ -31,9 +32,10 @@ async function audit(p, name) {
   for (const x of ['/privacy', '/how']) { await p.goto(BASE + x); await p.waitForTimeout(800); await audit(p, x); }
   const ph = await b.newPage({ ...devices['iPhone 13'] });
   await ph.goto(BASE + '/'); await ph.waitForTimeout(1500); await audit(ph, 'phone landing');
-  // Keyboard only: landing → sample → join → buy → confirm, with no mouse.
+  // Keyboard only: how-to card → sample → join → buy → confirm, with no mouse.
   const k = await b.newPage({ viewport: { width: 1440, height: 900 } });
   await k.goto(BASE + '/'); await k.waitForSelector('[data-testid=try-sample]');
+  await k.waitForSelector('[data-testid=howto]');
   let steps = 0;
   const tabTo = async (sel) => {
     for (let i = 0; i < 80; i++) {
@@ -43,7 +45,10 @@ async function audit(p, name) {
     return false;
   };
   const ok = [];
-  ok.push(['tab to Try a sample ring', await tabTo('[data-testid=try-sample]')]);
+  ok.push(['the how-to card opens with its button focused', await k.evaluate(() => document.activeElement?.matches('[data-testid=howto-cta]'))]);
+  await k.keyboard.press('Tab'); await k.keyboard.press('Tab'); steps += 2;
+  ok.push(['Tab stays inside the how-to card', await k.evaluate(() => !!document.activeElement?.closest('[data-testid=howto]'))]);
+  ok.push(['tab back to its Try a sample ring button', await tabTo('[data-testid=howto-cta]')]);
   await k.keyboard.press('Enter');
   await k.waitForSelector('[data-testid=handle]');
   ok.push(['handle field focused on open', await k.evaluate(() => document.activeElement?.matches('[data-testid=handle]'))]);

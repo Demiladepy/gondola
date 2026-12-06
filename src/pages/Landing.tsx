@@ -7,6 +7,7 @@ import { Link } from '../lib/router';
 import { startSample } from '../lib/api';
 import { unlockAudio } from '../lib/sound';
 import Footer from '../components/Footer';
+import { HowTo, useHowTo } from '../components/HowTo';
 
 function useReveal() {
   useEffect(() => {
@@ -49,6 +50,7 @@ export default function Landing() {
   const [err, setErr] = useState<string | null>(null);
   const [health, setHealth] = useState<{ rings: number; sockets: number } | null>(null);
   const [scrollY, setScrollY] = useState(0);
+  const [howOpen, setHowOpen] = useHowTo('visitor');
   useReveal();
 
   useEffect(() => {
@@ -86,10 +88,12 @@ export default function Landing() {
           <div className="kicker rise">A taste market for gifts</div>
           <h1 id="hero-title" className="display title-fill hero-title rise d1">Gondola</h1>
           <div className="display hero-tag rise d2">Everyone in the basket.</div>
-          <p className="hero-lede rise d3">
-            Friends trade on which gift you’ll love most. Your answer stays sealed. When the bell rings, the envelope opens, everyone can verify it was never changed,
-            and the winning idea becomes your gift.
-          </p>
+          <ol className="hero-steps rise d3" aria-label="How it works">
+            <li><b>1</b><span>Friends add gift ideas</span></li>
+            <li><b>2</b><span>You secretly rank them</span></li>
+            <li><b>3</b><span>They trade points on your #1</span></li>
+            <li><b>4</b><span>The bell opens the envelope: <em>that’s the gift</em></span></li>
+          </ol>
           <div className="hero-ctas rise d4">
             <button className="btn btn-hero" onClick={() => go('trade')} disabled={!!busy} data-testid="try-sample">
               {busy === 'trade' ? 'Inflating…' : 'Try a sample ring'}
@@ -100,6 +104,7 @@ export default function Landing() {
           </div>
           <div className="hero-sub rise d5">
             <span className="mono">No signup · live in seconds · labelled bots keep it busy</span>
+            <button type="button" className="hero-link link-btn" onClick={() => setHowOpen(true)} data-testid="howto-open">How to play</button>
             <Link to="/new" className="hero-link">Start a ring for someone →</Link>
           </div>
           {err && <p className="err" role="alert">{err}</p>}
@@ -110,6 +115,8 @@ export default function Landing() {
         </div>
         <div className="scroll-cue mono" aria-hidden="true">Scroll</div>
       </section>
+
+      <HowTo kind="visitor" open={howOpen} onClose={() => setHowOpen(false)} cta={{ label: 'Try a sample ring', onClick: () => go('trade') }} />
 
       <section className="marquee" aria-hidden="true">
         <div className="marquee-track display">

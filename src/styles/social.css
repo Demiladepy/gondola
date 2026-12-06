@@ -114,3 +114,21 @@
   .tv-board li { grid-template-columns: 44px minmax(0, 1fr) 90px; }
   .tv-bar { display: none; }
 }
+
+/* How to play: floats over the page on a first visit */
+.howto-back { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(10, 5, 18, 0.55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: fadeIn 0.3s ease both; }
+.howto { width: min(520px, 100%); padding: 26px 26px 22px; display: grid; gap: 14px; border: 1px solid rgba(255, 211, 110, 0.35); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 45, 135, 0.12), 0 0 60px rgba(255, 90, 120, 0.18); animation: howtoIn 0.55s var(--bounce) both, howtoFloat 6s ease-in-out 0.6s infinite; }
+.howto-title { font-size: clamp(34px, 6vw, 48px); margin: 0; }
+.howto-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.howto-steps li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; font-size: 16px; line-height: 1.35; animation: howtoStep 0.45s var(--ease) both; animation-delay: calc(0.25s + var(--i) * 0.12s); }
+.howto-steps b { color: var(--sun); font-weight: 650; }
+.howto-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 21px; background: rgba(255, 244, 227, 0.07); border: 1px solid var(--line); }
+.howto-actions { gap: 12px; margin-top: 4px; }
+.howto-btn { width: 34px; padding: 0; font-weight: 800; font-family: var(--mono); }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes howtoIn { from { opacity: 0; transform: translateY(24px) scale(0.94); } }
+.howto:hover { animation-play-state: running, paused; }
+@keyframes howtoFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes howtoStep { from { opacity: 0; transform: translateX(-10px); } }
+@media (prefers-reduced-motion: reduce) { .howto, .howto-steps li, .howto-back { animation: none; } }
+@media (max-width: 640px) { .howto { padding: 20px 18px 18px; } .howto-steps li { font-size: 15px; } }

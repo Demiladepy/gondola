@@ -16,6 +16,12 @@
 .hero-lede { font-size: clamp(17px, 1.5vw, 21px); max-width: 560px; color: rgba(255,244,227,0.88); margin: 22px 0 28px; text-wrap: pretty; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 .hero-ctas.center { justify-content: center; }
+.hero-steps { list-style: none; padding: 0; margin: 22px 0 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 600px; }
+.hero-steps li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: rgba(20, 10, 34, 0.55); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 15px; font-weight: 550; line-height: 1.25; color: var(--cream); }
+.hero-steps li b { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-size: 13px; background: var(--sunset-h); color: var(--ink); }
+.hero-steps em { font-style: normal; color: var(--sun); }
+.link-btn { background: none; border: 0; border-bottom: 1px solid var(--sun); font: inherit; font-weight: 600; cursor: pointer; padding: 0 0 1px; }
+@media (max-width: 640px) { .hero-steps { grid-template-columns: 1fr; gap: 6px; margin: 16px 0 20px; } .hero-steps li { padding: 8px 10px; font-size: 14px; } }
 .hero-sub { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; font-size: 13px; color: var(--muted); }
 .hero-link { color: var(--cream); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--sun); padding-bottom: 1px; }
 .err { color: #ffb4c4; }

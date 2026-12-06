@@ -19,8 +19,10 @@ const results = { base: BASE, ranAt: new Date().toISOString(), checks: [], timin
 const check = (name, ok, detail) => { results.checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`); };
 const shot = (p, name, full) => p.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: !!full });
 
-async function page(browser, opts) {
+async function page(browser, opts, { howto = true } = {}) {
   const ctx = await browser.newContext({ ...CTX, ...opts });
+  // A first visit shows the how-to card. Pages that aren't testing it start as returning visitors.
+  if (!howto) await ctx.addInitScript(() => ['visitor', 'guest', 'recipient'].forEach((k) => localStorage.setItem('gondola:howto:' + k, '1')));
   const p = await ctx.newPage();
   p.errors = [];
   p.on('pageerror', (e) => p.errors.push(e.message));
@@ -32,7 +34,13 @@ async function judgePath(browser, tag, opts) {
   const p = await page(browser, opts);
   await p.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
   await p.waitForSelector('[data-testid=try-sample]');
-  await p.waitForTimeout(1200);
+  await p.waitForSelector('[data-testid=howto]', { timeout: 10000 });
+  await p.waitForTimeout(900);
+  await shot(p, `${tag}-00-howto`);
+  check(`${tag}: a first visit opens with the how-to card`, /Spend 100 points/.test(await p.locator('[data-testid=howto]').innerText()));
+  await p.click('[data-testid=howto-close]', { force: true });
+  await p.waitForSelector('[data-testid=howto]', { state: 'detached' });
+  await p.waitForTimeout(800);
   await shot(p, `${tag}-01-landing`);
   const t0 = Date.now();
   await p.click('[data-testid=try-sample]');
@@ -111,6 +119,9 @@ async function liveRing(browser) {
 
   const rc = await page(browser, { ...devices['iPhone 13'] });
   await rc.goto(rurl, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await rc.waitForSelector('[data-testid=howto]', { timeout: 20000 });
+  check('live: the recipient is greeted with their own how-to card', /sealed/.test(await rc.locator('[data-testid=howto]').innerText()) && !/points/i.test(await rc.locator('[data-testid=howto]').innerText()));
+  await rc.click('[data-testid=howto-close]', { force: true });
   await rc.waitForSelector('[data-testid=start-taste]');
   const ringName = ringUrl.split('/r/')[1];
   check('live: the gift link and the recipient’s screen never name the ring', !rurl.includes(ringName) && !(await rc.content()).includes(ringName) && !rc.url().includes('/r/'), ringName);
@@ -126,6 +137,9 @@ async function liveRing(browser) {
 
   const guest = await page(browser, { ...devices['Pixel 7'] });
   await guest.goto(ringUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await guest.waitForSelector('[data-testid=howto]', { timeout: 20000 });
+  check('live: a friend on the ring link gets the how-to card before the join box', (await guest.locator('[data-testid=handle]').count()) === 0 && /Nathan/.test(await guest.locator('[data-testid=howto]').innerText()));
+  await guest.click('[data-testid=howto-close]', { force: true });
   await guest.fill('[data-testid=handle]', 'Rachel');
   await guest.click('[data-testid=join]');
   await guest.waitForSelector('.idea .buy');
@@ -192,7 +206,7 @@ async function liveRing(browser) {
 
 async function throttled(browser) {
   // Mid-range phone on a slow connection: 4x CPU slowdown, 150 ms RTT, 1.6 Mbps down.
-  const p = await page(browser, { ...devices['Pixel 7'] });
+  const p = await page(browser, { ...devices['Pixel 7'] }, { howto: false });
   const cdp = await p.context().newCDPSession(p);
   await cdp.send('Network.enable');
   await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });

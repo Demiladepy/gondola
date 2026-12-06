@@ -47,7 +47,7 @@ Gift-giving happens at a party in one room, or across a group chat spread over t
 | Long-running loops | Bots trade on timers, the market clock runs server-side, and AI commentary runs alongside trading (on price swings, the bell and the reveal), with template fallbacks. |
 | Lifecycle hooks | `onStart` restores open rings from Netlify Database. `onHealthCheck` reports socket and ring utilization. `onShutdown` flushes everything, then closes sockets with code 1012 so clients reconnect at once. |
 | Netlify Database | Rings, ideas, players, tape and seals persist (`netlify/database/migrations`). Human trades are written immediately, everything else in a 1-second batch. |
-| Scheduled Functions | `bell-keeper` checks Netlify Database each minute and wakes the server only when a long ring's bell is due, so the bell rings on time with nobody connected. `keep-warm` pings during the judging window. |
+| Scheduled Functions | `bell-keeper` checks Netlify Database each minute and wakes the server only when a long ring's bell is due, so the bell rings on time with nobody connected. `keep-warm` pings every 4 minutes from 6 to 17 December (playtest and judging). |
 | Edge Functions | `ring-preview` names the ring in chat link previews, for preview bots only. |
 | AI Gateway | Card rewriting (one voice for every card, plus decoys), idea suggestions, moderation and commentary. Hard caps per ring and per day; every call has a non-AI fallback. |
 
@@ -224,7 +224,7 @@ Needs a Netlify team on a **credit-based** plan (the credit-based Free plan work
    - `GONDOLA_AI=off` forces template mode.
    - `GONDOLA_MODEL_FAST` and `GONDOLA_MODEL_RICH` override the models.
 4. Deploy (`netlify deploy --prod`, or connect the repo for builds on push).
-   - `netlify/functions/keep-warm.mts` pings `/api/health` every 4 minutes during the judging window only.
+   - `netlify/functions/keep-warm.mts` pings `/api/health` every 4 minutes from 6 to 17 December (playtest and judging), so nobody waits on a cold start.
    - Set `GONDOLA_KEEPWARM=off` or `always` to change that.
 
 ## Layout
